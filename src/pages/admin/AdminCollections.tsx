@@ -14,6 +14,7 @@ import {
 import { FoodCollection } from '../../types';
 import { api } from '../../services/api';
 import { useRealtime } from '../../context/RealtimeContext';
+import { exportBillPdf } from '../../utils/pdfExport';
 import { useToast } from '../../context/ToastContext';
 import { getTodayDateString } from '../../utils/date';
 
@@ -85,6 +86,30 @@ export const AdminCollections: React.FC = () => {
     success('Exported collections to Excel');
   };
 
+  const handleExportPDF = () => {
+    const totalAmt = collections.reduce((acc, c) => acc + (c.amount || 0), 0);
+    exportBillPdf({
+      title: 'Food Collection Bill Statement',
+      subtitle: 'Daily meal redemption & billing log',
+      periodLabel: date,
+      fileName: `Tastebox_Collections_Bill_${date}.pdf`,
+      columns: ['Name', 'Phone', 'Meal', 'Food Item', 'Time', 'Amount'],
+      rows: collections.map(c => [
+        c.student_name,
+        c.student_phone,
+        c.meal_type,
+        c.food_item_name || (c.food_items_snapshot ? c.food_items_snapshot.join(', ') : 'Standard'),
+        new Date(c.collected_at).toLocaleTimeString(),
+        `Rs. ${(c.amount || 0).toFixed(2)}`
+      ]),
+      summary: [
+        { label: 'Total Collections', value: `${collections.length}` },
+        { label: 'Total Amount', value: `Rs. ${totalAmt.toFixed(2)}`, highlight: true }
+      ]
+    });
+    success('Exported collections to PDF Bill');
+  };
+
   // Find uncollected students for active meal filter
   const currentMealSummary = summary?.meals?.find(
     (m: any) => (mealType ? m.meal_type === mealType : true)
@@ -103,10 +128,17 @@ export const AdminCollections: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={handleExportPDF}
+            className="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export PDF Bill</span>
+          </button>
           <button
             onClick={handleExportExcel}
-            className="px-3.5 py-2 bg-emerald-700 text-white rounded-xl text-xs font-bold hover:bg-emerald-800 transition-colors flex items-center gap-2 shadow-sm"
+            className="px-3.5 py-2 bg-emerald-700 text-white rounded-xl text-xs font-bold hover:bg-emerald-800 transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Excel</span>

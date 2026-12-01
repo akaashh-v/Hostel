@@ -335,7 +335,7 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                     <div className="shrink-0 flex flex-col items-center">
                       <div className="p-2.5 bg-white rounded-2xl shadow-xl border-2 border-white/20">
                         <img
-                          src="/payment-qr.jpg"
+                          src="/payment-qr.png"
                           alt="Google Pay UPI QR Code"
                           className="w-48 sm:w-56 h-auto rounded-xl object-contain bg-white"
                         />
@@ -365,17 +365,17 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                       <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/15 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-slate-300 text-[11px] font-medium">Payee Name:</span>
-                          <span className="font-extrabold text-white">Sinsiya Nihala</span>
+                          <span className="font-extrabold text-white">AKASH</span>
                         </div>
                         <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
                           <div>
                             <span className="text-[10px] text-teal-300 font-bold uppercase tracking-wider block">UPI ID</span>
-                            <span className="font-mono font-black text-sm text-white select-all">ismailpk153@okicici</span>
+                            <span className="font-mono font-black text-sm text-white select-all">akashvadakkanchery@oksbi</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => {
-                              navigator.clipboard.writeText('ismailpk153@okicici');
+                              navigator.clipboard.writeText('akashvadakkanchery@oksbi');
                               setCopied(true);
                               setTimeout(() => setCopied(false), 2000);
                             }}
@@ -401,7 +401,7 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                         type="button"
                         onClick={() => {
                           const isIOSDevice = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-                          const upiQuery = `pa=ismailpk153@okicici&pn=Sinsiya%20Nihala&am=${payableAmount}&cu=INR&tn=Tastebox%20Food%20Collection`;
+                          const upiQuery = `pa=akashvadakkanchery@oksbi&pn=AKASH&am=${payableAmount}&cu=INR&tn=Tastebox%20Food%20Collection`;
                           
                           if (isIOSDevice) {
                             // On iOS: trigger gpay:// so iOS opens Google Pay directly instead of WhatsApp!
@@ -431,19 +431,19 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                       <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px] font-bold text-slate-300">
                         <span>Or pay with:</span>
                         <a
-                          href={`phonepe://pay?pa=ismailpk153@okicici&pn=Sinsiya%20Nihala&am=${payableAmount}&cu=INR&tn=Tastebox`}
+                          href={`phonepe://pay?pa=akashvadakkanchery@oksbi&pn=AKASH&am=${payableAmount}&cu=INR&tn=Tastebox`}
                           className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
                         >
                           PhonePe
                         </a>
                         <a
-                          href={`paytmmp://pay?pa=ismailpk153@okicici&pn=Sinsiya%20Nihala&am=${payableAmount}&cu=INR&tn=Tastebox`}
+                          href={`paytmmp://pay?pa=akashvadakkanchery@oksbi&pn=AKASH&am=${payableAmount}&cu=INR&tn=Tastebox`}
                           className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
                         >
                           Paytm
                         </a>
                         <a
-                          href={`upi://pay?pa=ismailpk153@okicici&pn=Sinsiya%20Nihala&am=${payableAmount}&cu=INR&tn=Tastebox`}
+                          href={`upi://pay?pa=akashvadakkanchery@oksbi&pn=AKASH&am=${payableAmount}&cu=INR&tn=Tastebox`}
                           className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
                         >
                           Universal UPI
@@ -500,7 +500,7 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                   <div>
                     <p className="font-extrabold text-sm text-emerald-900">Payment Successful & Recorded!</p>
                     <p className="text-emerald-700 text-[11px] mt-0.5">
-                      Settled ₹{payableAmount} via Google Pay (UPI: ismailpk153@okicici). Official hostel mess credit updated.
+                      Settled ₹{payableAmount} via Google Pay (UPI: akashvadakkanchery@oksbi). Official hostel mess credit updated.
                     </p>
                   </div>
                 </div>
@@ -538,7 +538,7 @@ export const StudentBill: React.FC<StudentBillProps> = ({
             </div>
 
             {/* Financial Figures */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <p className="text-xs text-slate-500 font-medium">Total Billed Meals</p>
                 <p className="text-2xl font-black text-slate-900 mt-1 font-mono">₹{bill.total_amount.toFixed(2)}</p>
@@ -551,14 +551,6 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                 <p className="text-xs text-emerald-800 font-medium">Settled Amount</p>
                 <p className="text-2xl font-black text-emerald-700 mt-1 font-mono">₹{bill.paid_amount.toFixed(2)}</p>
                 <p className="text-[11px] text-emerald-600 mt-1">Verified payments</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-100">
-                <p className="text-xs text-amber-800 font-medium">Outstanding Balance</p>
-                <p className="text-2xl font-black text-amber-700 mt-1 font-mono">₹{bill.balance_amount.toFixed(2)}</p>
-                <p className="text-[11px] text-amber-600 mt-1">
-                  {bill.balance_amount === 0 ? 'All meals settled' : 'Unsettled meals'}
-                </p>
               </div>
             </div>
 

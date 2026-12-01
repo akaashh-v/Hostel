@@ -569,9 +569,9 @@ const DEFAULT_DB: DatabaseSchema = {
     address: 'Campus Block-B, University Road, Bangalore - 560012',
     contact_phone: '+91 98765 00000',
     contact_email: 'mess@hostel.edu',
-    qr_code_url: '/payment-qr.jpg',
-    upi_id: 'ismailpk153@okicici',
-    upi_payee_name: 'Sinsiya Nihala',
+    qr_code_url: '/payment-qr.png',
+    upi_id: 'akashvadakkanchery@oksbi',
+    upi_payee_name: 'AKASH',
     notice: 'Mess dining runs according to daily schedule. Please mark your meal collected at the counter.'
   },
   notifications: [],
@@ -675,7 +675,7 @@ class Database {
             s.id,
             s.full_name,
             s.phone_number,
-            s.room_number || 'Room 101',
+            s.room_number || '',
             s.status || 'ACTIVE',
             s.created_at || new Date().toISOString()
           ).catch(() => {});
@@ -923,13 +923,14 @@ class Database {
     });
   }
 
-  public createStudent(fullName: string, phoneNumber: string, passwordHash: string, roomNumber?: string): Student {
+  public createStudent(fullName: string, phoneNumber: string, passwordHash: string, roomNumber?: string, isGuest?: boolean): Student {
     const newStudent: Student = {
-      id: 'stu-' + crypto.randomUUID(),
+      id: (isGuest ? 'gst-' : 'stu-') + crypto.randomUUID(),
       full_name: fullName.trim(),
       phone_number: phoneNumber.trim().replace(/\s+/g, ''),
       password_hash: passwordHash,
-      room_number: roomNumber ? roomNumber.trim() : 'Room 101',
+      room_number: roomNumber ? roomNumber.trim() : '',
+      is_guest: !!isGuest,
       status: 'ACTIVE',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -1714,6 +1715,93 @@ apiRouter.post('/auth/student/register', (req: Request, res: Response) => {
     message: 'Account created successfully',
     token,
     student: safeStudent
+  });
+});
+
+// Guest Lookup (GET /api/auth/guest/lookup?phone=...) for fast returning login
+apiRouter.get('/auth/guest/lookup', (req: Request, res: Response) => {
+  const phone = String(req.query.phone || '').replace(/\D/g, '').slice(0, 10);
+  if (!/^\d{10}$/.test(phone)) {
+    res.json({ found: false });
+    return;
+  }
+  const existing = db.findStudentByPhone(phone);
+  if (!existing || existing.status === 'DEACTIVATED') {
+    res.json({ found: false });
+    return;
+  }
+  res.json({
+    found: true,
+    full_name: existing.full_name,
+    phone_number: existing.phone_number
+  });
+});
+
+// Guest Login / Fast Registration (POST /api/auth/guest/login)
+apiRouter.post('/auth/guest/login', (req: Request, res: Response) => {
+  const rawPhone = String(req.body?.phone_number || '').replace(/\D/g, '').slice(0, 10);
+  const rawName = String(req.body?.full_name || '').trim();
+
+  if (!/^\d{10}$/.test(rawPhone)) {
+    res.status(400).json({ error: 'Please enter a valid 10-digit phone number.' });
+    return;
+  }
+
+  let guest = db.findStudentByPhone(rawPhone);
+  let isReturning = false;
+
+  if (guest) {
+    if (guest.status === 'DEACTIVATED') {
+      res.status(403).json({ error: 'This account has been deactivated. Please contact the Mess Office.' });
+      return;
+    }
+    isReturning = true;
+    // Update name if guest provided a new full name and didn't leave it blank
+    if (rawName && rawName.length >= 2 && guest.is_guest && guest.full_name !== rawName) {
+      guest = db.updateStudent(guest.id, { full_name: rawName }) || guest;
+    }
+  } else {
+    if (!rawName || rawName.length < 2) {
+      res.status(400).json({ error: 'Please enter your full name (minimum 2 characters).' });
+      return;
+    }
+
+    const randomPassHash = hashPassword(crypto.randomUUID());
+    guest = db.createStudent(rawName, rawPhone, randomPassHash, '', true);
+
+    const notif = db.addNotification({
+      student_id: guest.id,
+      student_name: guest.full_name,
+      meal_category: 'REGISTRATION' as any,
+      food_name: 'Guest Check-in',
+      date: getTodayDateString(),
+      timestamp: new Date().toISOString(),
+      message: `${guest.full_name} checked in as a Guest (${guest.phone_number}).`
+    });
+
+    realtimeManager.broadcast({
+      type: 'NOTIFICATION_CREATED',
+      timestamp: new Date().toISOString(),
+      data: notif
+    });
+
+    const { password_hash: _ph, ...safeCreated } = guest;
+    realtimeManager.broadcast({
+      type: 'STUDENT_CREATED' as any,
+      timestamp: new Date().toISOString(),
+      data: safeCreated
+    });
+  }
+
+  const token = db.createSession(guest.id, 'student');
+  setSessionCookie(res, token);
+
+  const { password_hash, ...safeGuest } = guest;
+  res.status(isReturning ? 200 : 201).json({
+    message: isReturning ? `Welcome back, ${guest.full_name}!` : `Welcome, ${guest.full_name}! Your guest profile is saved.`,
+    token,
+    student: safeGuest,
+    is_returning: isReturning
   });
 });
 

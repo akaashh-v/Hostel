@@ -47,7 +47,7 @@ export const AdminStudents: React.FC = () => {
     if (showLoading) setIsLoading(true);
     try {
       const data = await api.getStudents(search);
-      setStudents(data || []);
+      setStudents((data || []).filter((s: Student) => !s.is_guest));
     } catch (err) {
       console.error(err);
     } finally {
@@ -186,7 +186,7 @@ export const AdminStudents: React.FC = () => {
         <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
-          placeholder="Search by name, phone or room..."
+          placeholder="Search by name or phone..."
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-forest-900 bg-white"
@@ -224,11 +224,6 @@ export const AdminStudents: React.FC = () => {
                   <tr key={student.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-slate-900">
                       {student.full_name}
-                      {student.room_number && (
-                        <span className="block text-[11px] font-normal text-slate-400 font-sans">
-                          {student.room_number}
-                        </span>
-                      )}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-slate-600">{student.phone_number}</td>
                     <td className="py-3.5 px-4 font-mono text-slate-500">
@@ -333,19 +328,6 @@ export const AdminStudents: React.FC = () => {
                   value={phoneNumber}
                   onChange={e => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-forest-900 font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Room Number (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Room 101, B-204"
-                  value={roomNumber}
-                  onChange={e => setRoomNumber(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-forest-900"
                 />
               </div>
 

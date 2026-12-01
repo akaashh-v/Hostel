@@ -22,6 +22,7 @@ import {
   Percent
 } from 'lucide-react';
 import { MonthlyBill, BillingSettings, PaymentMethod } from '../../types';
+import { exportBillPdf } from '../../utils/pdfExport';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useRealtime } from '../../context/RealtimeContext';
@@ -185,6 +186,36 @@ export const AdminBilling: React.FC = () => {
     success('Exported billing ledger to Excel');
   };
 
+  const handleExportPDF = () => {
+    if (filteredBills.length === 0) {
+      error('No billing records to export');
+      return;
+    }
+    exportBillPdf({
+      title: 'Monthly Sales & Billing Statement',
+      subtitle: 'Official itemized mess bill summary',
+      periodLabel: `${months[month - 1]} ${year}`,
+      fileName: `Tastebox_Sales_Bill_${month}_${year}.pdf`,
+      columns: ['Customer', 'Phone', 'Meals', 'Total (INR)', 'Paid (INR)', 'Balance (INR)', 'Status'],
+      rows: filteredBills.map(b => [
+        b.student_name,
+        b.student_phone,
+        b.total_meals,
+        `Rs. ${b.total_amount.toFixed(2)}`,
+        `Rs. ${b.paid_amount.toFixed(2)}`,
+        `Rs. ${b.balance_amount.toFixed(2)}`,
+        b.payment_status
+      ]),
+      summary: [
+        { label: 'Total Meals', value: `${totalMeals}` },
+        { label: 'Gross Billed', value: `Rs. ${totalBilled.toFixed(2)}` },
+        { label: 'Collected', value: `Rs. ${totalCollected.toFixed(2)}` },
+        { label: 'Balance Due', value: `Rs. ${totalBalance.toFixed(2)}`, highlight: true }
+      ]
+    });
+    success('Exported billing statement to PDF Bill');
+  };
+
   const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
@@ -227,13 +258,20 @@ export const AdminBilling: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsSettingsModalOpen(true)}
             className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <Settings className="w-3.5 h-3.5 text-slate-500" />
             <span>Pricing & Rates</span>
+          </button>
+          <button
+            onClick={handleExportPDF}
+            className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export PDF Bill</span>
           </button>
           <button
             onClick={handleExportExcel}

@@ -36,6 +36,9 @@ const AdminDashboard = React.lazy(() =>
 const AdminStudents = React.lazy(() =>
   import('./pages/admin/AdminStudents').then(m => ({ default: m.AdminStudents }))
 );
+const AdminGuests = React.lazy(() =>
+  import('./pages/admin/AdminGuests').then(m => ({ default: m.AdminGuests }))
+);
 const AdminMenu = React.lazy(() =>
   import('./pages/admin/AdminMenu').then(m => ({ default: m.AdminMenu }))
 );
@@ -211,6 +214,7 @@ export const App: React.FC = () => {
                     [
                       { id: 'overview', label: 'Dashboard' },
                       { id: 'students', label: 'Students' },
+                      { id: 'guests', label: 'Guests' },
                       { id: 'menu', label: 'Menu' },
                       { id: 'collections', label: 'Collections' },
                       { id: 'billing', label: 'Monthly Sales' },
@@ -236,6 +240,7 @@ export const App: React.FC = () => {
 
                 {adminTab === 'overview' && <AdminDashboard onNavigateTab={setAdminTab} />}
                 {adminTab === 'students' && <AdminStudents />}
+                {adminTab === 'guests' && <AdminGuests />}
                 {adminTab === 'menu' && <AdminMenu />}
                 {adminTab === 'collections' && <AdminCollections />}
                 {adminTab === 'billing' && <AdminBilling />}

@@ -18,6 +18,7 @@ import { api } from '../../services/api';
 import { MonthlyBill, Payment, PaymentMethod } from '../../types';
 import { useToast } from '../../context/ToastContext';
 import { useRealtime } from '../../context/RealtimeContext';
+import { exportBillPdf } from '../../utils/pdfExport';
 
 export const AdminPayments: React.FC = () => {
   const [bills, setBills] = useState<MonthlyBill[]>([]);
@@ -174,6 +175,29 @@ export const AdminPayments: React.FC = () => {
     success('Exported payments ledger to Excel');
   };
 
+  const handleExportPDF = () => {
+    exportBillPdf({
+      title: 'Payment Receipts & Settlement Bill',
+      subtitle: 'Official payment collection statement',
+      periodLabel: `${month}/${year}`,
+      fileName: `Tastebox_Payments_Bill_${month}_${year}.pdf`,
+      columns: ['Customer', 'Phone', 'Method', 'Ref ID', 'Date', 'Amount'],
+      rows: filteredPayments.map(p => [
+        (p as any).student_name || 'N/A',
+        (p as any).student_phone || 'N/A',
+        p.payment_method,
+        p.reference_id || 'N/A',
+        new Date(p.paid_at || new Date().toISOString()).toLocaleDateString(),
+        `Rs. ${p.amount.toFixed(2)}`
+      ]),
+      summary: [
+        { label: 'Total Receipts', value: `${filteredPayments.length}` },
+        { label: 'Total Collected', value: `Rs. ${totalCollectedInMonth.toFixed(2)}`, highlight: true }
+      ]
+    });
+    success('Exported payments ledger to PDF Bill');
+  };
+
   const filteredPayments = payments.filter(p => {
     const matchesSearch =
       ((p as any).student_name && (p as any).student_name.toLowerCase().includes(search.toLowerCase())) ||
@@ -197,10 +221,17 @@ export const AdminPayments: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={handleExportPDF}
+            className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export PDF Bill</span>
+          </button>
           <button
             onClick={handleExportExcel}
-            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm"
+            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Excel</span>

@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   UtensilsCrossed,
   Users,
+  UserCheck,
   TrendingUp,
   CreditCard,
   FileBarChart,
@@ -16,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 export type AdminTab =
   | 'overview'
   | 'students'
+  | 'guests'
   | 'menu'
   | 'collections'
   | 'billing'
@@ -34,6 +36,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ activeTab, onSelectT
   const navItems: { id: AdminTab; label: string; icon: any; badge?: string }[] = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'students', label: 'Student Management', icon: Users },
+    { id: 'guests', label: 'Guest Management', icon: UserCheck },
     { id: 'menu', label: 'Menu Management', icon: UtensilsCrossed },
     { id: 'collections', label: 'Food Collections', icon: ClipboardCheck },
     { id: 'billing', label: 'Monthly Sales', icon: TrendingUp },

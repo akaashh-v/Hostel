@@ -51,6 +51,17 @@ export const api = {
       body: JSON.stringify({ phone_number, password })
     }),
 
+  guestLogin: (phone_number: string, full_name?: string) =>
+    fetchJSON<{ message: string; token: string; student: Student; is_returning: boolean }>('/auth/guest/login', {
+      method: 'POST',
+      body: JSON.stringify({ phone_number, full_name })
+    }),
+
+  lookupGuest: (phone: string) =>
+    fetchJSON<{ found: boolean; full_name?: string; phone_number?: string }>(
+      `/auth/guest/lookup?phone=${encodeURIComponent(phone)}`
+    ),
+
   getStudentSession: () =>
     fetchJSON<{ authenticated: boolean; student: Student }>('/auth/student/me'),
 

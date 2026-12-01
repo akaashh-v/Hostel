@@ -18,6 +18,7 @@ import { api } from '../../services/api';
 import { FoodCollection, MonthlyBill, Payment } from '../../types';
 import { useToast } from '../../context/ToastContext';
 import { getTodayDateString } from '../../utils/date';
+import { exportBillPdf } from '../../utils/pdfExport';
 
 type ReportType =
   | 'daily_collections'
@@ -177,6 +178,68 @@ export const AdminReports: React.FC = () => {
     success(`Successfully exported ${exportData.length} records to CSV`);
   };
 
+  const handleExportPDF = () => {
+    const dateStamp = new Date().toISOString().split('T')[0];
+    if (reportType === 'monthly_billing' || reportType === 'pending_payments') {
+      if (filteredBills.length === 0) {
+        error('No records match the selected filters to export.');
+        return;
+      }
+      const totalBilled = filteredBills.reduce((acc, b) => acc + b.total_amount, 0);
+      const totalPaid = filteredBills.reduce((acc, b) => acc + b.paid_amount, 0);
+      const totalDue = filteredBills.reduce((acc, b) => acc + b.balance_amount, 0);
+
+      exportBillPdf({
+        title: reportType === 'pending_payments' ? 'Pending Dues Bill Statement' : 'Monthly Billing Ledger',
+        subtitle: 'Itemized meal consumption & settlement bill',
+        periodLabel: `${selectedMonth}/${selectedYear}`,
+        fileName: `TASTEBOX_Bill_${reportType}_${dateStamp}.pdf`,
+        columns: ['Name', 'Phone', 'Meals', 'Total (INR)', 'Paid (INR)', 'Balance (INR)', 'Status'],
+        rows: filteredBills.map(b => [
+          b.student_name,
+          b.student_phone,
+          b.total_meals,
+          `Rs. ${b.total_amount.toFixed(2)}`,
+          `Rs. ${b.paid_amount.toFixed(2)}`,
+          `Rs. ${b.balance_amount.toFixed(2)}`,
+          b.payment_status
+        ]),
+        summary: [
+          { label: 'Total Billed', value: `Rs. ${totalBilled.toFixed(2)}` },
+          { label: 'Total Paid', value: `Rs. ${totalPaid.toFixed(2)}` },
+          { label: 'Net Balance Due', value: `Rs. ${totalDue.toFixed(2)}`, highlight: true }
+        ]
+      });
+      success(`Exported ${filteredBills.length} billing records to PDF Bill`);
+    } else {
+      if (filteredCollections.length === 0) {
+        error('No records match the selected filters to export.');
+        return;
+      }
+      const totalAmt = filteredCollections.reduce((acc, c) => acc + (c.amount || 0), 0);
+      exportBillPdf({
+        title: 'Food Collection Bill Statement',
+        subtitle: 'Itemized meal collection & dining audit',
+        periodLabel: reportType === 'daily_collections' ? selectedDate : `${selectedMonth}/${selectedYear}`,
+        fileName: `TASTEBOX_Collections_Bill_${dateStamp}.pdf`,
+        columns: ['Name', 'Phone', 'Meal', 'Item', 'Date', 'Amount'],
+        rows: filteredCollections.map(c => [
+          c.student_name,
+          c.student_phone,
+          c.meal_type,
+          c.food_item_name || (c.food_items_snapshot ? c.food_items_snapshot.join(', ') : 'Standard'),
+          c.collection_date,
+          `Rs. ${(c.amount || 0).toFixed(2)}`
+        ]),
+        summary: [
+          { label: 'Total Meals', value: `${filteredCollections.length}` },
+          { label: 'Total Amount', value: `Rs. ${totalAmt.toFixed(2)}`, highlight: true }
+        ]
+      });
+      success(`Exported ${filteredCollections.length} collection records to PDF Bill`);
+    }
+  };
+
   const reportOptions: { id: ReportType; label: string; icon: any }[] = [
     { id: 'daily_collections', label: 'Daily Collections', icon: Utensils },
     { id: 'monthly_collections', label: 'Monthly Collections', icon: Calendar },
@@ -196,18 +259,25 @@ export const AdminReports: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleExportCSV}
-            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm"
+            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
           </button>
           <button
+            onClick={handleExportPDF}
+            className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Export PDF Bill</span>
+          </button>
+          <button
             onClick={handleExportExcel}
             style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}
-            className="px-4 py-2 bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-md shadow-[#0D9488]/20"
+            className="px-4 py-2 bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-md shadow-[#0D9488]/20 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Excel</span>

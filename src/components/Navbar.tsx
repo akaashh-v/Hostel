@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { api } from '../services/api';
 import { Notification } from '../types';
+import { initNotificationAudio, playCoinSound } from '../utils/sound';
 
 export const Navbar: React.FC = () => {
   const { student, admin, activePortal, setActivePortal, logout } = useAuth();
@@ -55,18 +56,28 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     if (!admin) return;
+    const cleanupAudio = initNotificationAudio();
 
     const unsub = subscribe(e => {
       if (e.type === 'NOTIFICATION_CREATED' && e.data) {
         const newNotif = e.data as Notification;
-        setNotifications(prev => [newNotif, ...prev.filter(n => n.id !== newNotif.id)]);
+        setNotifications(prev => {
+          const isNew = !prev.some(n => n.id === newNotif.id);
+          if (isNew) {
+            playCoinSound();
+          }
+          return [newNotif, ...prev.filter(n => n.id !== newNotif.id)];
+        });
         setUnreadCount(prev => prev + 1);
       } else if (e.type === 'COLLECTION_MARKED') {
         loadNotifications();
       }
     });
 
-    return () => unsub();
+    return () => {
+      unsub();
+      cleanupAudio();
+    };
   }, [admin, subscribe, loadNotifications]);
 
   const handleMarkAsRead = async (id: string, e: React.MouseEvent) => {
@@ -142,36 +153,22 @@ export const Navbar: React.FC = () => {
             {admin ? (
               <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold">
                 <button
-                  onClick={() => setActivePortal('student')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    activePortal === 'student'
-                      ? 'bg-white shadow text-slate-900 font-extrabold'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Student View
-                </button>
-                <button
                   onClick={() => setActivePortal('admin')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    activePortal === 'admin'
-                      ? 'bg-[#0D9488] shadow-md shadow-[#0D9488]/20 text-white font-extrabold'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className="px-3 py-1.5 rounded-lg transition-all bg-[#0D9488] shadow-md shadow-[#0D9488]/20 text-white font-extrabold"
                 >
                   Admin Portal
                 </button>
               </div>
-            ) : (
+            ) : activePortal !== 'admin' ? (
               <button
-                onClick={() => setActivePortal(activePortal === 'admin' ? 'student' : 'admin')}
+                onClick={() => setActivePortal('admin')}
                 className="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 shadow-2xs"
-                title="Switch between Student & Admin Portal"
+                title="Switch to Admin Portal"
               >
                 <Shield className="w-3.5 h-3.5 text-teal-600" />
-                <span>{activePortal === 'admin' ? 'Student View' : 'Admin Portal'}</span>
+                <span>Admin Portal</span>
               </button>
-            )}
+            ) : null}
 
             {/* Student User Profile Badge */}
             {student && (
@@ -189,7 +186,7 @@ export const Navbar: React.FC = () => {
                     {student.full_name}
                   </span>
                   <span className="text-[10px] text-slate-500 font-mono block leading-tight">
-                    {student.room_number || student.phone_number}
+                    {student.phone_number}
                   </span>
                 </div>
                 <button

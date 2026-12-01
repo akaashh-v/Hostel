@@ -12,6 +12,7 @@ interface AuthContextType {
   authMode: 'login' | 'register';
   setAuthMode: (mode: 'login' | 'register') => void;
   studentLogin: (phone: string, pass: string) => Promise<boolean>;
+  guestLogin: (phone: string, fullName?: string) => Promise<boolean>;
   studentRegister: (name: string, phone: string, pass: string, room?: string) => Promise<boolean>;
   adminLogin: (user: string, pass: string) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -136,6 +137,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const guestLogin = async (phone: string, fullName?: string): Promise<boolean> => {
+    try {
+      const res = await api.guestLogin(phone, fullName);
+      if (res.token) {
+        localStorage.setItem('mess_session_token', res.token);
+      }
+      if (res.student) {
+        localStorage.setItem('mess_student_user', JSON.stringify(res.student));
+        // Save guest profile in localStorage for fast 1-tap login next time
+        try {
+          const raw = localStorage.getItem('mess_saved_guests');
+          const saved: { full_name: string; phone_number: string }[] = raw ? JSON.parse(raw) : [];
+          const filtered = saved.filter(g => g.phone_number !== res.student.phone_number);
+          const updated = [{ full_name: res.student.full_name, phone_number: res.student.phone_number }, ...filtered].slice(0, 5);
+          localStorage.setItem('mess_saved_guests', JSON.stringify(updated));
+        } catch {
+          // ignore localStorage errors
+        }
+      }
+      setStudent(res.student);
+      setActivePortal('student');
+      success(res.message || `Welcome, ${res.student.full_name}!`);
+      return true;
+    } catch (err: any) {
+      error(err.message || 'Guest login failed.');
+      return false;
+    }
+  };
+
   const studentRegister = async (name: string, phone: string, pass: string, room?: string): Promise<boolean> => {
     try {
       const res = await api.registerStudent(name, phone, pass, room);
@@ -201,6 +231,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authMode,
         setAuthMode,
         studentLogin,
+        guestLogin,
         studentRegister,
         adminLogin,
         logout,

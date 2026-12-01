@@ -10,6 +10,7 @@ export interface Student {
   phone_number: string;
   password_hash: string;
   room_number?: string;
+  is_guest?: boolean;
   status: StudentStatus;
   created_at: string;
   updated_at: string;

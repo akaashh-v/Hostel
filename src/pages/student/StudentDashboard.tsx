@@ -161,21 +161,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </div>
             </div>
 
-            {/* Monthly Financial Health Chip */}
-            {bill && (
-              <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                <div>
-                  <p className="text-[10px] text-teal-200 font-medium">Monthly Bill Due</p>
-                  <p className="font-mono font-bold text-white text-sm">₹{bill.balance_amount?.toFixed(0) || '0'}</p>
-                </div>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                  bill.payment_status === 'PAID' ? 'bg-teal-400/20 text-teal-200' : 'bg-amber-400/20 text-amber-200'
-                }`}>
-                  {bill.payment_status === 'PAID' ? 'Paid in Full' : 'Pending'}
-                </span>
-              </div>
-            )}
-
             {collections.filter(c => c.collection_date === today).length > 0 && (
               <div className="mt-3 pt-2.5 border-t border-white/10 space-y-1">
                 <span className="text-[10px] uppercase font-bold text-teal-200 tracking-wider block">
