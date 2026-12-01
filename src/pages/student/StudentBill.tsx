@@ -45,6 +45,7 @@ export const StudentBill: React.FC<StudentBillProps> = ({
   );
   const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [notifiedOwnerIds, setNotifiedOwnerIds] = useState<Record<string, boolean>>({});
 
   const [month, setMonth] = useState<number>(new Date().getMonth() + 1);
   const [year, setYear] = useState<number>(new Date().getFullYear());
@@ -60,13 +61,32 @@ export const StudentBill: React.FC<StudentBillProps> = ({
       setBill(billData);
       setCollections(myColls);
 
+      // Keep currentCollection synced with latest payment_status from server
+      setCurrentCollection(prev => {
+        if (prev) {
+          const updated = myColls.find(c => c.id === prev.id);
+          if (updated) {
+            if (prev.payment_status !== 'PAID' && updated.payment_status === 'PAID') {
+              success(`Payment of ₹${updated.amount || 0} verified & confirmed!`);
+              confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+              });
+            }
+            return updated;
+          }
+        }
+        return prev;
+      });
+
       // If no initial active collection was passed, find the most recent pending collection
       if (!initialActiveCollection) {
         const pendingColl = myColls.find(c => c.payment_status === 'PENDING');
         if (pendingColl) {
-          setCurrentCollection(pendingColl);
+          setCurrentCollection(prev => prev || pendingColl);
         } else if (myColls.length > 0) {
-          setCurrentCollection(myColls[0]);
+          setCurrentCollection(prev => prev || myColls[0]);
         }
       }
     } catch (err) {
@@ -80,11 +100,25 @@ export const StudentBill: React.FC<StudentBillProps> = ({
     fetchData();
 
     const unsub = subscribe(e => {
-      if (e.type === 'BILL_UPDATED' || e.type === 'COLLECTION_MARKED' || e.type === 'PAYMENT_RECORDED') {
+      if (e.type === 'BILL_UPDATED' || e.type === 'COLLECTION_MARKED' || e.type === 'PAYMENT_RECORDED' || e.type === 'POLL_SYNC') {
         fetchData();
       }
     });
-    return () => unsub();
+
+    // Auto-check payment status the instant the customer returns from Google Pay / UPI app
+    const handleReturnToPage = () => {
+      if (document.visibilityState === 'visible') {
+        fetchData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleReturnToPage);
+    window.addEventListener('focus', handleReturnToPage);
+
+    return () => {
+      unsub();
+      document.removeEventListener('visibilitychange', handleReturnToPage);
+      window.removeEventListener('focus', handleReturnToPage);
+    };
   }, [fetchData, subscribe]);
 
   useEffect(() => {
@@ -98,34 +132,19 @@ export const StudentBill: React.FC<StudentBillProps> = ({
 
     setIsProcessingPayment(true);
     try {
-      const res = await api.payCollection({
-        collection_id: currentCollection.id,
-        payment_method: selectedMethod,
-        reference_id: refId.trim() || `REF-${Date.now().toString().slice(-6)}`
-      });
-
-      success(`Payment of ₹${res.payment.amount} successful!`);
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 }
-      });
-
-      // Update current collection status to PAID
-      setCurrentCollection(prev =>
-        prev
-          ? {
-              ...prev,
-              payment_status: 'PAID',
-              payment_id: res.payment.id
-            }
-          : null
+      const res = await api.notifyOwnerPaid(
+        currentCollection.id,
+        refId.trim() || undefined
       );
 
-      // Refresh bill and collections list
-      await fetchData();
+      if (res.already_paid) {
+        await fetchData();
+      } else {
+        setNotifiedOwnerIds(prev => ({ ...prev, [currentCollection.id]: true }));
+        success('Owner notified! Waiting for verification...');
+      }
     } catch (err: any) {
-      error(err.message || 'Payment settlement failed. Please try again.');
+      error(err.message || 'Could not notify owner. Please try again.');
     } finally {
       setIsProcessingPayment(false);
     }
@@ -453,39 +472,45 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                   </div>
                 </div>
 
-                {/* Confirmation and Reference Number Form */}
+                {/* Step 2: Notify Owner & Auto-Verify */}
                 <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <span className="text-xs font-bold text-slate-800 block">
-                      Step 2: Confirm Payment Once Completed in Google Pay
+                      {notifiedOwnerIds[currentCollection.id]
+                        ? 'Waiting for Owner Confirmation...'
+                        : 'Step 2: After Paying in Google Pay / UPI, Tap Below'}
                     </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-slate-500 font-medium">UPI / Transaction Ref ID:</span>
-                      <input
-                        type="text"
-                        value={refId}
-                        onChange={e => setRefId(e.target.value)}
-                        placeholder="e.g. UPI-928471"
-                        className="text-xs font-mono font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-white w-40 focus:outline-none focus:ring-2 focus:ring-[#0D9488]"
-                      />
-                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {notifiedOwnerIds[currentCollection.id]
+                        ? 'Owner has been alerted. As soon as confirmed, this screen & button will turn white (PAID) automatically.'
+                        : 'Return to this page after paying in GPay — status updates automatically once verified.'}
+                    </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={handlePayCurrentCollection}
                     disabled={isProcessingPayment}
-                    className="px-6 py-3 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold uppercase tracking-wider transition-all shadow-md shadow-[#0D9488]/25 flex items-center justify-center gap-2 active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
+                    className={`px-6 py-3 rounded-2xl text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer disabled:opacity-50 shrink-0 ${
+                      notifiedOwnerIds[currentCollection.id]
+                        ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-500/20'
+                        : 'bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md shadow-[#0D9488]/25'
+                    }`}
                   >
                     {isProcessingPayment ? (
                       <>
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Recording Payment...</span>
+                        <span>Notifying Owner...</span>
+                      </>
+                    ) : notifiedOwnerIds[currentCollection.id] ? (
+                      <>
+                        <Clock className="w-4 h-4 text-white animate-pulse" />
+                        <span>Waiting Confirmation (₹{payableAmount})</span>
                       </>
                     ) : (
                       <>
                         <CheckCircle2 className="w-4 h-4 text-white" />
-                        <span>Confirm & Mark as Paid (₹{payableAmount})</span>
+                        <span>I Have Paid (₹{payableAmount})</span>
                       </>
                     )}
                   </button>
@@ -498,15 +523,21 @@ export const StudentBill: React.FC<StudentBillProps> = ({
                     <Check className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-extrabold text-sm text-emerald-900">Payment Successful & Recorded!</p>
+                    <p className="font-extrabold text-sm text-emerald-900">Payment Verified & Successful!</p>
                     <p className="text-emerald-700 text-[11px] mt-0.5">
-                      Settled ₹{payableAmount} via Google Pay (UPI: akashvadakkanchery@oksbi). Official hostel mess credit updated.
+                      Settled ₹{payableAmount} via Google Pay (UPI: akashvadakkanchery@oksbi).
                     </p>
                   </div>
                 </div>
-                <div className="text-right font-mono text-[11px] text-emerald-800 bg-white/70 px-3 py-1.5 rounded-xl border border-emerald-200 shrink-0">
-                  <span className="text-[10px] text-slate-400 block font-sans uppercase font-bold">Transaction Ref</span>
-                  <span className="font-bold">{currentCollection.payment_id || refId}</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled
+                    className="px-5 py-2.5 rounded-2xl bg-white text-emerald-700 border-2 border-emerald-500 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-xs"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>PAID (₹{payableAmount})</span>
+                  </button>
                 </div>
               </div>
             )}

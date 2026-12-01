@@ -232,6 +232,12 @@ export const api = {
       body: JSON.stringify(data)
     }),
 
+  notifyOwnerPaid: (collection_id: string, reference_id?: string) =>
+    fetchJSON<{ message: string; already_paid?: boolean }>('/collections/notify-paid', {
+      method: 'POST',
+      body: JSON.stringify({ collection_id, reference_id })
+    }),
+
   // Hostel Settings & QR
   getHostelSettings: () =>
     fetchJSON<HostelSettings>('/settings/info'),

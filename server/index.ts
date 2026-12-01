@@ -2394,6 +2394,118 @@ apiRouter.post('/payments/collect-pay', (req: Request, res: Response) => {
   res.status(201).json(result);
 });
 
+// Student/Guest notifies owner that they have completed UPI payment (does NOT mark PAID until owner verifies)
+apiRouter.post('/collections/notify-paid', (req: Request, res: Response) => {
+  const token = getSessionToken(req);
+  const session = db.validateSession(token);
+  if (!session || session.role !== 'student') {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+
+  const { collection_id, reference_id } = req.body || {};
+  if (!collection_id) {
+    res.status(400).json({ error: 'collection_id is required' });
+    return;
+  }
+
+  const collection = db.getCollections().find(c => c.id === collection_id && c.student_id === session.userId);
+  if (!collection) {
+    res.status(404).json({ error: 'Collection record not found' });
+    return;
+  }
+
+  if (collection.payment_status === 'PAID') {
+    res.json({ message: 'Already marked as PAID', already_paid: true });
+    return;
+  }
+
+  const amount = collection.amount || 0;
+  const refNote = reference_id ? ` [Ref: ${String(reference_id).trim()}]` : '';
+  const notif = db.addNotification({
+    student_id: collection.student_id,
+    student_name: collection.student_name,
+    meal_category: collection.meal_type,
+    food_name: collection.food_item_name || collection.meal_type,
+    collection_id: collection.id,
+    date: getTodayDateString(),
+    timestamp: new Date().toISOString(),
+    message: `💸 ${collection.student_name} says ₹${amount} paid via UPI for ${collection.food_item_name || collection.meal_type}${refNote}. Verify & tap "Mark as Paid".`
+  });
+
+  realtimeManager.broadcast({
+    type: 'NOTIFICATION_CREATED',
+    timestamp: new Date().toISOString(),
+    data: notif
+  });
+
+  res.json({ message: 'Owner notified! Waiting for payment confirmation.', notification: notif });
+});
+
+// Optional Android Notification Forwarder (e.g. MacroDroid) Auto-Verify Webhook
+apiRouter.post('/payments/auto-verify', (req: Request, res: Response) => {
+  const expectedSecret = process.env.AUTO_VERIFY_SECRET || 'tastebox-auto-2026';
+  const providedSecret = String(req.body?.secret || req.headers['x-auto-verify-secret'] || '');
+  if (providedSecret !== expectedSecret) {
+    res.status(401).json({ error: 'Invalid auto-verify secret' });
+    return;
+  }
+
+  const amount = Number(req.body?.amount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    res.status(400).json({ error: 'Valid positive amount is required' });
+    return;
+  }
+
+  // Match the most recent PENDING collection with this exact amount
+  const pending = db
+    .getCollections()
+    .filter(c => (!c.payment_status || c.payment_status === 'PENDING') && Math.abs((c.amount || 0) - amount) < 0.01)
+    .sort((a, b) => new Date(b.collected_at).getTime() - new Date(a.collected_at).getTime());
+
+  if (pending.length === 0) {
+    res.status(404).json({ error: `No pending collection found for ₹${amount}` });
+    return;
+  }
+
+  const target = pending[0];
+  const ref = req.body?.reference_id ? String(req.body.reference_id) : `GPAY-AUTO-${Date.now().toString().slice(-6)}`;
+  const result = db.recordCollectionPayment(target.id, 'UPI', ref);
+  if (!result.success) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+
+  realtimeManager.broadcast({
+    type: 'PAYMENT_RECORDED',
+    timestamp: new Date().toISOString(),
+    data: { payment: result.payment, collection: result.collection }
+  });
+  realtimeManager.broadcast({
+    type: 'BILL_UPDATED',
+    timestamp: new Date().toISOString(),
+    data: { payment: result.payment }
+  });
+
+  const autoNotif = db.addNotification({
+    student_id: target.student_id,
+    student_name: target.student_name,
+    meal_category: target.meal_type,
+    food_name: target.food_item_name || target.meal_type,
+    collection_id: target.id,
+    date: getTodayDateString(),
+    timestamp: new Date().toISOString(),
+    message: `✅ Auto-verified ₹${amount} UPI payment from ${target.student_name} (${ref}).`
+  });
+  realtimeManager.broadcast({
+    type: 'NOTIFICATION_CREATED',
+    timestamp: new Date().toISOString(),
+    data: autoNotif
+  });
+
+  res.json({ message: 'Payment auto-verified', collection: result.collection, payment: result.payment });
+});
+
 // -----------------------------------------------------------------------------
 // STUDENT MANAGEMENT (ADMIN)
 // -----------------------------------------------------------------------------
