@@ -72,6 +72,9 @@ class RealtimeManager {
     for (const client of this.clients) {
       try {
         client.write(data);
+        if (typeof (client as any).flush === 'function') {
+          (client as any).flush();
+        }
       } catch (err) {
         this.clients.delete(client);
       }
@@ -1539,7 +1542,11 @@ export const db = new Database();
 export const apiRouter = Router();
 
 // Synchronize latest database state across serverless instances before handling request
-apiRouter.use(async (_req: Request, _res: Response, next: NextFunction) => {
+apiRouter.use(async (req: Request, _res: Response, next: NextFunction) => {
+  if (req.path === '/realtime/stream') {
+    next();
+    return;
+  }
   try {
     if (db.hasSupabaseConfigured()) {
       await db.syncFromSupabase();
@@ -1640,9 +1647,11 @@ function setSessionCookie(res: Response, token: string) {
 // REALTIME SSE STREAM
 // -----------------------------------------------------------------------------
 apiRouter.get('/realtime/stream', (req: Request, res: Response) => {
+  req.socket?.setNoDelay?.(true);
   res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
 
   realtimeManager.addClient(res);
@@ -2363,6 +2372,24 @@ apiRouter.post('/payments/collect-pay', (req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
     data: { payment: result.payment }
   });
+
+  if (result.collection && result.payment) {
+    const payNotif = db.addNotification({
+      student_id: result.collection.student_id,
+      student_name: result.collection.student_name,
+      meal_category: result.collection.meal_type,
+      food_name: result.collection.food_item_name || 'Meal Payment',
+      collection_id: result.collection.id,
+      date: getTodayDateString(),
+      timestamp: new Date().toISOString(),
+      message: `${result.collection.student_name} paid ₹${result.payment.amount} via ${result.payment.payment_method} (${result.collection.food_item_name || result.collection.meal_type}).`
+    });
+    realtimeManager.broadcast({
+      type: 'NOTIFICATION_CREATED',
+      timestamp: new Date().toISOString(),
+      data: payNotif
+    });
+  }
 
   res.status(201).json(result);
 });

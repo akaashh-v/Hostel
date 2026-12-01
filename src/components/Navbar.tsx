@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Utensils,
   Shield,
@@ -26,6 +26,8 @@ export const Navbar: React.FC = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [showNotifications, setShowNotifications] = useState<boolean>(false);
+  const seenNotifIdsRef = useRef<Set<string>>(new Set());
+  const hasLoadedInitialNotifsRef = useRef<boolean>(false);
 
   useEffect(() => {
     const updateTime = () => {
@@ -43,7 +45,16 @@ export const Navbar: React.FC = () => {
     if (!admin) return;
     try {
       const data = await api.getNotifications();
-      setNotifications(data.notifications || []);
+      const list: Notification[] = data.notifications || [];
+      if (hasLoadedInitialNotifsRef.current) {
+        const hasNewUnread = list.some(n => !n.is_read && !seenNotifIdsRef.current.has(n.id));
+        if (hasNewUnread) {
+          playCoinSound();
+        }
+      }
+      list.forEach(n => seenNotifIdsRef.current.add(n.id));
+      hasLoadedInitialNotifsRef.current = true;
+      setNotifications(list);
       setUnreadCount(data.unread_count || 0);
     } catch (err) {
       console.error('Failed to load notifications', err);
@@ -61,15 +72,16 @@ export const Navbar: React.FC = () => {
     const unsub = subscribe(e => {
       if (e.type === 'NOTIFICATION_CREATED' && e.data) {
         const newNotif = e.data as Notification;
-        setNotifications(prev => {
-          const isNew = !prev.some(n => n.id === newNotif.id);
-          if (isNew) {
-            playCoinSound();
-          }
-          return [newNotif, ...prev.filter(n => n.id !== newNotif.id)];
-        });
-        setUnreadCount(prev => prev + 1);
-      } else if (e.type === 'COLLECTION_MARKED') {
+        const isNew = !seenNotifIdsRef.current.has(newNotif.id);
+        seenNotifIdsRef.current.add(newNotif.id);
+        if (isNew) {
+          playCoinSound();
+        }
+        setNotifications(prev => [newNotif, ...prev.filter(n => n.id !== newNotif.id)]);
+        if (isNew) {
+          setUnreadCount(prev => prev + 1);
+        }
+      } else if (e.type === 'COLLECTION_MARKED' || e.type === 'PAYMENT_RECORDED' || e.type === 'POLL_SYNC') {
         loadNotifications();
       }
     });

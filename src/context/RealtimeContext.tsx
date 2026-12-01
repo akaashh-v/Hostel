@@ -30,57 +30,67 @@ export const RealtimeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     let eventSource: EventSource | null = null;
     let reconnectTimeout: any = null;
+    let isStreamOpen = false;
+
+    const handleIncomingEvent = (event: RealtimeEvent) => {
+      setLastEvent(event);
+
+      if (event.type === 'MENU_UPDATED') {
+        info(`Menu Updated: ${event.data.name || 'Daily dishes refreshed'}`);
+      } else if (event.type === 'COLLECTION_MARKED') {
+        if (adminRef.current) {
+          const studentName = event.data?.student_name || 'A student';
+          const foodName =
+            event.data?.food_item_name ||
+            (event.data?.food_items_snapshot && event.data.food_items_snapshot[0]) ||
+            event.data?.meal_type ||
+            'food tray';
+          info(`🔔 ${studentName} has collected ${foodName}`);
+        }
+      } else if (event.type === 'NOTIFICATION_CREATED') {
+        if (adminRef.current && event.data?.message) {
+          info(`🔔 ${event.data.message}`);
+        }
+      }
+
+      handlers.forEach(fn => fn(event));
+    };
 
     const connect = () => {
       eventSource = new EventSource('/api/realtime/stream');
 
       eventSource.onopen = () => {
+        isStreamOpen = true;
         setIsConnected(true);
       };
 
       eventSource.onmessage = (e) => {
         try {
           const event: RealtimeEvent = JSON.parse(e.data);
-          setLastEvent(event);
-
-          if (event.type === 'MENU_UPDATED') {
-            info(`Menu Updated: ${event.data.name || 'Daily dishes refreshed'}`);
-          } else if (event.type === 'COLLECTION_MARKED') {
-            if (adminRef.current) {
-              const studentName = event.data?.student_name || 'A student';
-              const foodName =
-                event.data?.food_item_name ||
-                (event.data?.food_items_snapshot && event.data.food_items_snapshot[0]) ||
-                event.data?.meal_type ||
-                'food tray';
-              info(`🔔 ${studentName} has collected ${foodName}`);
-            }
-          }
-
-          handlers.forEach(fn => fn(event));
+          handleIncomingEvent(event);
         } catch {
           // ignore keepalive comments
         }
       };
 
       eventSource.onerror = () => {
+        isStreamOpen = false;
         setIsConnected(false);
         if (eventSource) {
           eventSource.close();
         }
-        reconnectTimeout = setTimeout(connect, 3000);
+        reconnectTimeout = setTimeout(connect, 1000);
       };
     };
 
     connect();
 
-    // Periodic synchronization fallback every 4 seconds
-    // Guarantees all admin tables, feeds, and badges auto-sync reliably even if SSE disconnects or drops on serverless/mobile
+    // Fast synchronization fallback (1.5s when disconnected, 3s safety check when connected)
     const syncInterval = setInterval(() => {
       const pollEvent: RealtimeEvent = {
         type: 'POLL_SYNC',
         timestamp: new Date().toISOString(),
-        data: null
+        data: { isStreamOpen }
       };
       handlers.forEach(fn => {
         try {
@@ -89,20 +99,20 @@ export const RealtimeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           console.error('Error in realtime handler sync', err);
         }
       });
-    }, 4000);
+  }, 1500);
 
-    return () => {
-      clearInterval(syncInterval);
-      if (reconnectTimeout) clearTimeout(reconnectTimeout);
-      if (eventSource) eventSource.close();
-    };
-  }, [handlers, info]);
+  return () => {
+    clearInterval(syncInterval);
+    if (reconnectTimeout) clearTimeout(reconnectTimeout);
+    if (eventSource) eventSource.close();
+  };
+}, [handlers, info]);
 
-  return (
-    <RealtimeContext.Provider value={{ isConnected, lastEvent, subscribe }}>
-      {children}
-    </RealtimeContext.Provider>
-  );
+return (
+  <RealtimeContext.Provider value={{ isConnected, lastEvent, subscribe }}>
+    {children}
+  </RealtimeContext.Provider>
+);
 };
 
 export const useRealtime = () => {
