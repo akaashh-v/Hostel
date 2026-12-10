@@ -39,10 +39,17 @@ async function fetchJSON<T>(url: string, options: RequestInit = {}): Promise<T> 
 
 export const api = {
   // Auth: Student
-  registerStudent: (full_name: string, phone_number: string, password: string, room_number?: string) =>
+  registerStudent: (
+    full_name: string,
+    phone_number: string,
+    password: string,
+    room_number?: string,
+    email?: string,
+    otp?: string
+  ) =>
     fetchJSON<{ message: string; token: string; student: Student }>('/auth/student/register', {
       method: 'POST',
-      body: JSON.stringify({ full_name, phone_number, password, room_number })
+      body: JSON.stringify({ full_name, phone_number, password, room_number, email, otp })
     }),
 
   loginStudent: (phone_number: string, password: string) =>
@@ -64,7 +71,7 @@ export const api = {
 
   sendGmailOtp: (data: {
     email: string;
-    login_type: 'student' | 'guest';
+    login_type: 'student' | 'guest' | 'signup';
     full_name?: string;
     phone_number?: string;
   }) =>

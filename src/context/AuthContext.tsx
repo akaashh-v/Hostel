@@ -20,7 +20,14 @@ interface AuthContextType {
     full_name?: string;
     phone_number?: string;
   }) => Promise<boolean>;
-  studentRegister: (name: string, phone: string, pass: string, room?: string) => Promise<boolean>;
+  studentRegister: (
+    name: string,
+    phone: string,
+    pass: string,
+    room?: string,
+    email?: string,
+    otp?: string
+  ) => Promise<boolean>;
   adminLogin: (user: string, pass: string) => Promise<boolean>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -209,9 +216,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const studentRegister = async (name: string, phone: string, pass: string, room?: string): Promise<boolean> => {
+  const studentRegister = async (
+    name: string,
+    phone: string,
+    pass: string,
+    room?: string,
+    email?: string,
+    otp?: string
+  ): Promise<boolean> => {
     try {
-      const res = await api.registerStudent(name, phone, pass, room);
+      const res = await api.registerStudent(name, phone, pass, room, email, otp);
       if (res.token) {
         localStorage.setItem('mess_session_token', res.token);
       }

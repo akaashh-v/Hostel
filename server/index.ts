@@ -1587,6 +1587,8 @@ export const adminLoginSchema = z.object({
 export const createStudentSchema = z.object({
   full_name: z.string().min(2, 'Full name must be at least 2 characters'),
   phone_number: z.string().trim().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits'),
+  email: z.string().trim().email('Valid email address is required').optional(),
+  otp: z.string().trim().optional(),
   password: z.string().min(4, 'Password must be at least 4 characters').optional(),
   room_number: z.string().optional()
 });
@@ -1690,16 +1692,47 @@ apiRouter.post('/auth/student/register', (req: Request, res: Response) => {
     return;
   }
 
-  const { full_name, phone_number, password, room_number } = parseResult.data;
+  const { full_name, phone_number, email, otp, password, room_number } = parseResult.data;
   const cleanPhone = phone_number.trim();
+  const cleanEmail = email ? email.trim().toLowerCase() : undefined;
   const existing = db.findStudentByPhone(cleanPhone);
   if (existing) {
     res.status(409).json({ error: 'A student with this phone number is already registered. Please log in.' });
     return;
   }
 
+  if (cleanEmail) {
+    const existingEmail = db.findStudentByEmail(cleanEmail);
+    if (existingEmail) {
+      res.status(409).json({ error: 'An account with this email is already registered. Please log in.' });
+      return;
+    }
+
+    // Verify Gmail OTP when signing up with email
+    const cleanOtp = String(otp || '').replace(/\D/g, '').trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      res.status(400).json({ error: 'Please enter the 6-digit OTP sent to your Gmail.' });
+      return;
+    }
+    const entry = otpStore.get(cleanEmail);
+    if (!entry) {
+      res.status(400).json({ error: 'No OTP requested for this email. Please click Send OTP first.' });
+      return;
+    }
+    if (Date.now() > entry.expiresAt) {
+      otpStore.delete(cleanEmail);
+      res.status(400).json({ error: 'OTP has expired. Please request a new OTP.' });
+      return;
+    }
+    if (entry.code !== cleanOtp) {
+      res.status(401).json({ error: 'Incorrect OTP. Please check your Gmail and try again.' });
+      return;
+    }
+    otpStore.delete(cleanEmail);
+  }
+
   const passwordHash = hashPassword(password || 'Student@123');
-  const student = db.createStudent(full_name, cleanPhone, passwordHash, room_number);
+  const student = db.createStudent(full_name, cleanPhone, passwordHash, room_number, false, cleanEmail);
   const token = db.createSession(student.id, 'student');
   setSessionCookie(res, token);
 
@@ -1761,7 +1794,7 @@ apiRouter.get('/auth/guest/lookup', (req: Request, res: Response) => {
 interface OtpEntry {
   code: string;
   expiresAt: number;
-  loginType: 'student' | 'guest';
+  loginType: 'student' | 'guest' | 'signup';
   fullName?: string;
   phoneNumber?: string;
 }
@@ -1770,7 +1803,7 @@ const otpStore = new Map<string, OtpEntry>();
 
 async function sendOtpEmail(toEmail: string, code: string, recipientName?: string): Promise<{ sent: boolean; devMode: boolean }> {
   const gmailUser = (process.env.GMAIL_USER || '').trim();
-  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '').trim();
 
   if (!gmailUser || !gmailPass) {
     console.log(`\n[GMAIL OTP - DEV FALLBACK] To: ${toEmail} | OTP: ${code} (Configure GMAIL_USER & GMAIL_APP_PASSWORD in .env to send real Gmail)\n`);
@@ -1811,7 +1844,12 @@ async function sendOtpEmail(toEmail: string, code: string, recipientName?: strin
 // Send OTP to Gmail (POST /api/auth/otp/send)
 apiRouter.post('/auth/otp/send', async (req: Request, res: Response) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
-  const loginType: 'student' | 'guest' = req.body?.login_type === 'guest' ? 'guest' : 'student';
+  const loginType: 'student' | 'guest' | 'signup' =
+    req.body?.login_type === 'guest'
+      ? 'guest'
+      : req.body?.login_type === 'signup'
+      ? 'signup'
+      : 'student';
   const fullName = String(req.body?.full_name || '').trim();
   const phoneNumber = String(req.body?.phone_number || '').replace(/\D/g, '').slice(0, 10);
 
@@ -1820,7 +1858,24 @@ apiRouter.post('/auth/otp/send', async (req: Request, res: Response) => {
     return;
   }
 
-  if (loginType === 'student') {
+  if (loginType === 'signup') {
+    if (!fullName || fullName.length < 2) {
+      res.status(400).json({ error: 'Please enter your full name (minimum 2 characters).' });
+      return;
+    }
+    if (!/^\d{10}$/.test(phoneNumber)) {
+      res.status(400).json({ error: 'Please enter a valid 10-digit phone number.' });
+      return;
+    }
+    if (db.findStudentByPhone(phoneNumber)) {
+      res.status(409).json({ error: 'This phone number is already registered. Please log in.' });
+      return;
+    }
+    if (db.findStudentByEmail(email)) {
+      res.status(409).json({ error: 'This email is already registered. Please log in.' });
+      return;
+    }
+  } else if (loginType === 'student') {
     let student = db.findStudentByEmail(email);
     if (!student && /^\d{10}$/.test(phoneNumber)) {
       student = db.findStudentByPhone(phoneNumber);

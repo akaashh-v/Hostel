@@ -152,6 +152,102 @@
       "reference_id": "UPI-495080",
       "student_name": "AKASH",
       "payment_method": "UPI"
+    },
+    {
+      "id": "pay-757f33e4-74a1-485b-9eb7-b3596e417c92",
+      "notes": "Payment for Porotta (2026-12-02)",
+      "amount": 15,
+      "bill_id": "col-8f110f33-194a-45a1-b0ac-a02c4105c2f0",
+      "paid_at": "2026-12-01T20:04:06.564Z",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "UPI-686652",
+      "student_name": "AKASH",
+      "payment_method": "UPI"
+    },
+    {
+      "id": "pay-fc2e7d96-a94a-4d44-8992-9b280d75f128",
+      "notes": "Payment for Upma (2026-12-02)",
+      "amount": 25,
+      "bill_id": "col-c424af1a-7992-486d-861b-1e3ac6ab1c15",
+      "paid_at": "2026-12-01T20:04:28.776Z",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "UPI-865880",
+      "student_name": "AKASH",
+      "payment_method": "UPI"
+    },
+    {
+      "id": "pay-f0bfc446-e297-4dd5-a5e3-cb37a16cd021",
+      "notes": "Payment for Coffee (2026-12-02)",
+      "amount": 15,
+      "bill_id": "col-bf845e9d-8d18-40fc-aa56-4f76e9086ba5",
+      "paid_at": "2026-12-01T20:04:51.574Z",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "UPI-936027",
+      "student_name": "AKASH",
+      "payment_method": "UPI"
+    },
+    {
+      "id": "pay-7deb75e7-82ef-4ddd-9183-58fa088edd21",
+      "notes": "Payment for Poori Bhaji (2026-12-02)",
+      "amount": 35,
+      "bill_id": "col-dc5401d1-30e2-4ac3-85c2-08bad5084162",
+      "paid_at": "2026-12-01T20:23:31.140Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "UPI-185001",
+      "student_name": "AKASH V",
+      "payment_method": "UPI"
+    },
+    {
+      "id": "pay-0b55b907-6570-4fa5-88ad-ca773dae4db5",
+      "notes": "Payment for Upma (2026-12-02)",
+      "amount": 25,
+      "bill_id": "col-60db3f69-bf8b-4fad-9732-63f61e8165d1",
+      "paid_at": "2026-12-01T20:23:51.792Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "UPI-195595",
+      "student_name": "AKASH V",
+      "payment_method": "UPI"
+    },
+    {
+      "id": "pay-ae885aef-9ae8-42d8-ba45-f5e3ded54d3a",
+      "notes": "Payment for Egg Curry (2026-12-02)",
+      "amount": 30,
+      "bill_id": "col-b9d32584-fe79-49e2-a21d-1cf118206124",
+      "paid_at": "2026-12-01T20:24:10.816Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "UPI-529724",
+      "student_name": "AKASH V",
+      "payment_method": "UPI"
+    },
+    {
+      "id": "pay-c4b226e3-3009-413b-a86f-25a52f639587",
+      "notes": "Payment for Chicken Biriyani (2026-12-02)",
+      "amount": 100,
+      "bill_id": "col-584d77b1-05b3-490d-b7d3-6e5bec892fd9",
+      "paid_at": "2026-12-01T20:24:22.527Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "UPI-372897",
+      "student_name": "AKASH V",
+      "payment_method": "UPI"
+    },
+    {
+      "id": "pay-edf6f250-8b4e-454a-84d0-54a70ce960ed",
+      "notes": "Payment for Masala Dosa (2026-12-02)",
+      "amount": 40,
+      "bill_id": "col-8128096e-9a01-438e-9fda-a81f54638515",
+      "paid_at": "2026-12-01T20:44:55.109Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "received_by": "Hostel Mess Counter",
+      "reference_id": "ADMIN-CASH-888635",
+      "student_name": "AKASH V",
+      "payment_method": "CASH"
     }
   ],
   "sessions": {
@@ -275,63 +371,29 @@
       "userId": "admin-1",
       "expiresAt": "2026-12-31T10:41:29.087Z"
     },
-    "eyJ1c2VySWQiOiJhZG1pbi0xIiwicm9sZSI6ImFkbWluIiwidHMiOjE3OTYxNTUwMjAyMTF9.dcUf-IJ-GfRMYawalqYda0xlVs3ar87IeWPNP9k-jgM": {
-      "userId": "admin-1",
+    "eyJ1c2VySWQiOiJhZG1pbi0xIiwicm9sZSI6ImFkbWluIiwidHMiOjE3OTYxNTUzNjg0NTl9.JhCyX_7p9WJi4vCuaHLfMMa6gDmuKlz2dp6abs8azjw": {
       "role": "admin",
-      "expiresAt": "2026-12-31T19:57:00.211Z"
+      "userId": "admin-1",
+      "expiresAt": "2026-12-31T20:02:48.459Z"
+    },
+    "eyJ1c2VySWQiOiJzdHUtYjM2NDI2MTktN2U1Zi00ZDllLTkwM2QtYTI1ZjQzM2QzNjZiIiwicm9sZSI6InN0dWRlbnQiLCJ0cyI6MTc5NjkzNTc0NDczOCwicGhvbmVfbnVtYmVyIjoiODU5MDg3MDMyNSIsImZ1bGxfbmFtZSI6IkFLQVNIIFYifQ.E44kXeQC6FtiDgv-dWDyjp5dnogWUVpLm7cLfjAb8ik": {
+      "userId": "stu-b3642619-7e5f-4d9e-903d-a25f433d366b",
+      "role": "student",
+      "expiresAt": "2027-01-09T20:49:04.738Z"
     }
   },
   "students": [
     {
-      "id": "stu-3b2a008d-814c-4b5a-a21d-844a7ae79400",
+      "id": "stu-b3642619-7e5f-4d9e-903d-a25f433d366b",
+      "email": "akashvadakkanchery@gmail.com",
       "status": "ACTIVE",
-      "full_name": "Karan Patel",
-      "created_at": "2026-11-25T19:34:07.561Z",
-      "updated_at": "2026-11-25T19:34:07.561Z",
-      "room_number": "C-101",
-      "phone_number": "9123456780",
-      "password_hash": "$2b$10$niGSbYg0kGwwsp3RHHmeoudcDnkJqQ9tXj4A1d5OZPirXCUSWgnei"
-    },
-    {
-      "id": "stu-a7906d92-5246-4291-9a3a-dbcf275b9e1a",
-      "status": "ACTIVE",
-      "full_name": "Aman",
-      "created_at": "2026-11-25T19:40:29.731Z",
-      "updated_at": "2026-11-25T19:40:29.731Z",
-      "room_number": "Room 101",
-      "phone_number": "1234567890",
-      "password_hash": "$2b$10$Qbnp8yWMpTaB0VhALf2TWeYhmmWGU7ibCRHbroNDeQBFYphtGoZcu"
-    },
-    {
-      "id": "stu-45bc59a7-33df-46e1-99b4-1ec7ac18a8d1",
-      "status": "ACTIVE",
-      "full_name": "Ahmed",
-      "created_at": "2026-11-25T19:42:04.427Z",
-      "updated_at": "2026-11-25T19:42:04.427Z",
-      "room_number": "Room 101",
-      "phone_number": "78945612",
-      "password_hash": "$2b$10$sjpsHc31pBYxkYVjzX6tK.XUXpVi2VRa06ixDWPZMraRdwarmwGsq"
-    },
-    {
-      "id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
-      "status": "ACTIVE",
-      "full_name": "AKASH",
-      "created_at": "2026-12-01T11:04:06.943Z",
-      "updated_at": "2026-12-01T11:04:06.945Z",
-      "room_number": "Room 101",
-      "phone_number": "8590870325",
-      "password_hash": "$2b$10$/oDJFHb8n2dLg32X1L.LK./QDGzvrIDmyw1J5cPG1eGFoGyIlDDva"
-    },
-    {
-      "id": "gst-6969c8a6-91a9-4161-933a-4f7063f4e932",
-      "status": "ACTIVE",
-      "is_guest": true,
-      "full_name": "Ak",
-      "created_at": "2026-12-01T19:41:27.326Z",
-      "updated_at": "2026-12-01T19:41:27.326Z",
+      "is_guest": false,
+      "full_name": "AKASH V",
+      "created_at": "2026-12-10T20:48:13.846Z",
+      "updated_at": "2026-12-10T20:48:13.846Z",
       "room_number": "",
-      "phone_number": "1234556789",
-      "password_hash": "$2b$10$VoKnykHrKk9rape39SklE.TF4Lg0tex00qcbBSwmpMLRW246apH/S"
+      "phone_number": "8590870325",
+      "password_hash": "$2b$10$GOO09X6xVJ2k9xnWIAyEue0jtMgp90IuJYDmeVNmckx1SXXk0XR1W"
     }
   ],
   "food_items": [
@@ -779,10 +841,10 @@
       "month": 12,
       "late_fee": 0,
       "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
-      "updated_at": "2026-12-01T19:44:03.877Z",
+      "updated_at": "2026-12-01T20:04:51.574Z",
       "base_amount": 175,
       "lunch_count": 1,
-      "paid_amount": 165,
+      "paid_amount": 220,
       "total_meals": 3,
       "billing_mode": "PER_MEAL",
       "dinner_count": 0,
@@ -791,12 +853,241 @@
       "student_name": "AKASH",
       "total_amount": 175,
       "student_phone": "8590870325",
-      "balance_amount": 10,
-      "payment_status": "PARTIALLY_PAID",
+      "balance_amount": 0,
+      "payment_status": "PAID",
       "breakfast_count": 2
+    },
+    {
+      "id": "bill-3043bf1d-a610-4d87-9536-f62644eb75fd",
+      "year": 2026,
+      "month": 12,
+      "late_fee": 0,
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "updated_at": "2026-12-01T20:44:55.109Z",
+      "base_amount": 215,
+      "lunch_count": 1,
+      "paid_amount": 195,
+      "total_meals": 3,
+      "billing_mode": "PER_MEAL",
+      "dinner_count": 1,
+      "generated_at": "2026-12-01T20:23:46.260Z",
+      "snacks_count": 0,
+      "student_name": "AKASH V",
+      "total_amount": 215,
+      "student_phone": "8590870325",
+      "balance_amount": 20,
+      "payment_status": "PARTIALLY_PAID",
+      "breakfast_count": 1
     }
   ],
   "notifications": [
+    {
+      "id": "notif-399e68df-9af0-43f7-a5c5-9c936722eb13",
+      "date": "2026-12-09",
+      "is_read": true,
+      "message": "AKASH V has collected Breakfast.",
+      "food_name": "Masala Dosa",
+      "timestamp": "2026-12-09T11:20:10.556Z",
+      "created_at": "2026-12-09T11:20:10.556Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-8da6e97d-bc94-46dd-9cfa-58fa7e79a55e",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-513710ff-7c39-48fd-a52c-18e25ecfc363",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "💸 AKASH V says ₹40 paid via UPI for Masala Dosa [Ref: UPI-629634]. Verify & tap \"Mark as Paid\".",
+      "food_name": "Masala Dosa",
+      "timestamp": "2026-12-01T20:42:26.896Z",
+      "created_at": "2026-12-01T20:42:26.896Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-8128096e-9a01-438e-9fda-a81f54638515",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-78045e31-ef44-4186-b16e-d4f73a3d2400",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "💸 AKASH V says ₹40 paid via UPI for Masala Dosa [Ref: UPI-442512]. Verify & tap \"Mark as Paid\".",
+      "food_name": "Masala Dosa",
+      "timestamp": "2026-12-01T20:39:11.462Z",
+      "created_at": "2026-12-01T20:39:11.462Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-8128096e-9a01-438e-9fda-a81f54638515",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-2597ec8d-4099-45b9-b86b-8ff764946da4",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "💸 AKASH V says ₹40 paid via UPI for Masala Dosa [Ref: UPI-442512]. Verify & tap \"Mark as Paid\".",
+      "food_name": "Masala Dosa",
+      "timestamp": "2026-12-01T20:37:54.787Z",
+      "created_at": "2026-12-01T20:37:54.787Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-8128096e-9a01-438e-9fda-a81f54638515",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-eb35ce4f-4ad0-4473-8005-05ed499238be",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V has collected Breakfast.",
+      "food_name": "Masala Dosa",
+      "timestamp": "2026-12-01T20:37:10.554Z",
+      "created_at": "2026-12-01T20:37:10.555Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-8128096e-9a01-438e-9fda-a81f54638515",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-86419bc0-28f7-4ce9-a9b9-317b7461225f",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V paid ₹100 via UPI (Chicken Biriyani).",
+      "food_name": "Chicken Biriyani",
+      "timestamp": "2026-12-01T20:24:22.528Z",
+      "created_at": "2026-12-01T20:24:22.528Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-584d77b1-05b3-490d-b7d3-6e5bec892fd9",
+      "meal_category": "LUNCH"
+    },
+    {
+      "id": "notif-b70cb54f-5fd9-4b80-971c-b8c74f43a196",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V has collected Lunch.",
+      "food_name": "Chicken Biriyani",
+      "timestamp": "2026-12-01T20:24:20.486Z",
+      "created_at": "2026-12-01T20:24:20.486Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-584d77b1-05b3-490d-b7d3-6e5bec892fd9",
+      "meal_category": "LUNCH"
+    },
+    {
+      "id": "notif-bda9307d-5eb8-4ceb-b19e-f556f45c51b2",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V paid ₹30 via UPI (Egg Curry).",
+      "food_name": "Egg Curry",
+      "timestamp": "2026-12-01T20:24:10.817Z",
+      "created_at": "2026-12-01T20:24:10.818Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-b9d32584-fe79-49e2-a21d-1cf118206124",
+      "meal_category": "DINNER"
+    },
+    {
+      "id": "notif-4e3ac0ff-71d0-49b5-92e8-c46a7d354c17",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V has collected Dinner.",
+      "food_name": "Egg Curry",
+      "timestamp": "2026-12-01T20:24:04.118Z",
+      "created_at": "2026-12-01T20:24:04.118Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-b9d32584-fe79-49e2-a21d-1cf118206124",
+      "meal_category": "DINNER"
+    },
+    {
+      "id": "notif-8cf0da8c-6b6d-4bff-b988-ccba60bada8d",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V paid ₹25 via UPI (Upma).",
+      "food_name": "Upma",
+      "timestamp": "2026-12-01T20:23:51.794Z",
+      "created_at": "2026-12-01T20:23:51.794Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-60db3f69-bf8b-4fad-9732-63f61e8165d1",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-b729a5fa-c022-4f89-bf9d-0f37d5b1fc97",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V has collected Breakfast.",
+      "food_name": "Upma",
+      "timestamp": "2026-12-01T20:23:46.258Z",
+      "created_at": "2026-12-01T20:23:46.258Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-60db3f69-bf8b-4fad-9732-63f61e8165d1",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-29f816ad-4a09-4612-8dd4-acfb4840dbc7",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH V has collected Breakfast.",
+      "food_name": "Poori Bhaji",
+      "timestamp": "2026-12-01T20:23:25.782Z",
+      "created_at": "2026-12-01T20:23:25.782Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "collection_id": "col-dc5401d1-30e2-4ac3-85c2-08bad5084162",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-048150ee-9ad5-4320-9f58-c392cd33aee3",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "Student account created for AKASH V (8590870325).",
+      "food_name": "New Student",
+      "timestamp": "2026-12-01T20:20:48.639Z",
+      "created_at": "2026-12-01T20:20:48.639Z",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "student_name": "AKASH V",
+      "meal_category": "REGISTRATION"
+    },
+    {
+      "id": "notif-d453f2d0-1821-450c-b12f-bcead3c52608",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH has collected Evening Snacks.",
+      "food_name": "Coffee",
+      "timestamp": "2026-12-01T20:04:46.398Z",
+      "created_at": "2026-12-01T20:04:46.398Z",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "student_name": "AKASH",
+      "collection_id": "col-bf845e9d-8d18-40fc-aa56-4f76e9086ba5",
+      "meal_category": "SNACKS"
+    },
+    {
+      "id": "notif-268e5734-b57c-4cc6-b667-e2194c333654",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH has collected Breakfast.",
+      "food_name": "Upma",
+      "timestamp": "2026-12-01T20:04:24.443Z",
+      "created_at": "2026-12-01T20:04:24.443Z",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "student_name": "AKASH",
+      "collection_id": "col-c424af1a-7992-486d-861b-1e3ac6ab1c15",
+      "meal_category": "BREAKFAST"
+    },
+    {
+      "id": "notif-efbcc603-f0db-4549-aaf1-00057a916be7",
+      "date": "2026-12-02",
+      "is_read": true,
+      "message": "AKASH has collected Dinner.",
+      "food_name": "Porotta",
+      "timestamp": "2026-12-01T20:03:56.875Z",
+      "created_at": "2026-12-01T20:03:56.875Z",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "student_name": "AKASH",
+      "collection_id": "col-8f110f33-194a-45a1-b0ac-a02c4105c2f0",
+      "meal_category": "DINNER"
+    },
     {
       "id": "notif-24249101-99d9-4bdd-90e2-1b75cd0dde2b",
       "date": "2026-12-02",
@@ -1206,6 +1497,167 @@
       "collection_date": "2026-12-02",
       "food_items_snapshot": [
         "Kerala Meals"
+      ]
+    },
+    {
+      "id": "col-8f110f33-194a-45a1-b0ac-a02c4105c2f0",
+      "amount": 15,
+      "meal_id": "meal-dinner",
+      "meal_type": "DINNER",
+      "payment_id": "pay-757f33e4-74a1-485b-9eb7-b3596e417c92",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "collected_at": "2026-12-01T20:03:56.875Z",
+      "food_item_id": "food-dn-2",
+      "student_name": "AKASH",
+      "student_phone": "8590870325",
+      "food_item_name": "Porotta",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Porotta"
+      ]
+    },
+    {
+      "id": "col-c424af1a-7992-486d-861b-1e3ac6ab1c15",
+      "amount": 25,
+      "meal_id": "meal-breakfast",
+      "meal_type": "BREAKFAST",
+      "payment_id": "pay-fc2e7d96-a94a-4d44-8992-9b280d75f128",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "collected_at": "2026-12-01T20:04:24.443Z",
+      "food_item_id": "food-bf-5",
+      "student_name": "AKASH",
+      "student_phone": "8590870325",
+      "food_item_name": "Upma",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Upma"
+      ]
+    },
+    {
+      "id": "col-bf845e9d-8d18-40fc-aa56-4f76e9086ba5",
+      "amount": 15,
+      "meal_id": "meal-snacks",
+      "meal_type": "SNACKS",
+      "payment_id": "pay-f0bfc446-e297-4dd5-a5e3-cb37a16cd021",
+      "student_id": "stu-c3a64f3d-652e-41f1-bc1f-2cb3829699bc",
+      "collected_at": "2026-12-01T20:04:46.398Z",
+      "food_item_id": "food-sn-6",
+      "student_name": "AKASH",
+      "student_phone": "8590870325",
+      "food_item_name": "Coffee",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Coffee"
+      ]
+    },
+    {
+      "id": "col-dc5401d1-30e2-4ac3-85c2-08bad5084162",
+      "amount": 35,
+      "meal_id": "meal-breakfast",
+      "meal_type": "BREAKFAST",
+      "payment_id": "pay-7deb75e7-82ef-4ddd-9183-58fa088edd21",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "collected_at": "2026-12-01T20:23:25.782Z",
+      "food_item_id": "food-bf-3",
+      "student_name": "AKASH V",
+      "student_phone": "8590870325",
+      "food_item_name": "Poori Bhaji",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Poori Bhaji"
+      ]
+    },
+    {
+      "id": "col-60db3f69-bf8b-4fad-9732-63f61e8165d1",
+      "amount": 25,
+      "meal_id": "meal-breakfast",
+      "meal_type": "BREAKFAST",
+      "payment_id": "pay-0b55b907-6570-4fa5-88ad-ca773dae4db5",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "collected_at": "2026-12-01T20:23:46.258Z",
+      "food_item_id": "food-bf-5",
+      "student_name": "AKASH V",
+      "student_phone": "8590870325",
+      "food_item_name": "Upma",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Upma"
+      ]
+    },
+    {
+      "id": "col-b9d32584-fe79-49e2-a21d-1cf118206124",
+      "amount": 30,
+      "meal_id": "meal-dinner",
+      "meal_type": "DINNER",
+      "payment_id": "pay-ae885aef-9ae8-42d8-ba45-f5e3ded54d3a",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "collected_at": "2026-12-01T20:24:04.118Z",
+      "food_item_id": "food-dn-4",
+      "student_name": "AKASH V",
+      "student_phone": "8590870325",
+      "food_item_name": "Egg Curry",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Egg Curry"
+      ]
+    },
+    {
+      "id": "col-584d77b1-05b3-490d-b7d3-6e5bec892fd9",
+      "amount": 100,
+      "meal_id": "meal-lunch",
+      "meal_type": "LUNCH",
+      "payment_id": "pay-c4b226e3-3009-413b-a86f-25a52f639587",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "collected_at": "2026-12-01T20:24:20.486Z",
+      "food_item_id": "food-ln-2",
+      "student_name": "AKASH V",
+      "student_phone": "8590870325",
+      "food_item_name": "Chicken Biriyani",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Chicken Biriyani"
+      ]
+    },
+    {
+      "id": "col-8128096e-9a01-438e-9fda-a81f54638515",
+      "amount": 40,
+      "meal_id": "meal-breakfast",
+      "meal_type": "BREAKFAST",
+      "payment_id": "pay-edf6f250-8b4e-454a-84d0-54a70ce960ed",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "collected_at": "2026-12-01T20:37:10.554Z",
+      "food_item_id": "food-bf-2",
+      "student_name": "AKASH V",
+      "student_phone": "8590870325",
+      "food_item_name": "Masala Dosa",
+      "payment_status": "PAID",
+      "collection_date": "2026-12-02",
+      "food_items_snapshot": [
+        "Masala Dosa"
+      ]
+    },
+    {
+      "id": "col-8da6e97d-bc94-46dd-9cfa-58fa7e79a55e",
+      "amount": 40,
+      "meal_id": "meal-breakfast",
+      "meal_type": "BREAKFAST",
+      "student_id": "stu-21f26a0b-a091-4ea9-814b-9a8a11b203cf",
+      "collected_at": "2026-12-09T11:20:10.556Z",
+      "food_item_id": "food-bf-2",
+      "student_name": "AKASH V",
+      "student_phone": "8590870325",
+      "food_item_name": "Masala Dosa",
+      "payment_status": "PENDING",
+      "collection_date": "2026-12-09",
+      "food_items_snapshot": [
+        "Masala Dosa"
       ]
     }
   ]
