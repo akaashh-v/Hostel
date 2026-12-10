@@ -30,7 +30,6 @@ interface SavedGuest {
 
 export const StudentAuth: React.FC = () => {
   const [loginType, setLoginType] = useState<'student' | 'guest' | null>(null);
-  const [studentMethod, setStudentMethod] = useState<'otp' | 'password'>('otp');
   const [fullName, setFullName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
   const [email, setEmail] = useState<string>('');
@@ -368,45 +367,11 @@ export const StudentAuth: React.FC = () => {
               <span>Back to Student / Guest selection</span>
             </button>
 
-            <div className="mb-4 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 text-xs text-emerald-900 flex items-center gap-2.5">
+            <div className="mb-5 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 text-xs text-emerald-900 flex items-center gap-2.5">
               <Shield className="w-4 h-4 text-[#0D9488] shrink-0" />
               <span className="font-semibold text-[11px] leading-tight">
-                Student Login • Official Student Dining Access
+                Student Login • Sign in with Gmail OTP or Password
               </span>
-            </div>
-
-            {/* Method Switcher: Gmail OTP vs Password */}
-            <div className="flex p-1 bg-slate-100 rounded-2xl mb-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setStudentMethod('otp');
-                  setErrorMessage('');
-                }}
-                className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  studentMethod === 'otp'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Mail className="w-3.5 h-3.5 text-[#0D9488]" />
-                <span>Gmail OTP</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStudentMethod('password');
-                  setErrorMessage('');
-                }}
-                className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  studentMethod === 'password'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Lock className="w-3.5 h-3.5 text-slate-500" />
-                <span>Phone & Password</span>
-              </button>
             </div>
 
             {errorMessage && (
@@ -424,19 +389,49 @@ export const StudentAuth: React.FC = () => {
               </div>
             )}
 
-            {studentMethod === 'otp' ? (
-              <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Gmail / Email Address
-                  </label>
-                  <div className="relative">
+            <form
+              onSubmit={otpSent ? handleVerifyOtp : handleStudentPasswordLogin}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Phone Number
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="tel"
+                    required={!otpSent}
+                    disabled={otpSent}
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    autoComplete="tel"
+                    placeholder="Enter your registered 10-digit phone number"
+                    value={phone}
+                    onChange={e => {
+                      setPhone(sanitizeTenDigits(e.target.value));
+                      if (errorMessage) setErrorMessage('');
+                    }}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent text-sm bg-slate-50/60 font-mono text-slate-900 disabled:opacity-70"
+                  />
+                </div>
+              </div>
+
+              {/* Gmail + Send OTP in one bar */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Gmail / Email (For OTP Login)
+                </label>
+                <div className="flex items-stretch gap-2">
+                  <div className="relative flex-1">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                       <Mail className="w-4 h-4" />
                     </div>
                     <input
                       type="email"
-                      required
                       disabled={otpSent}
                       autoComplete="email"
                       placeholder="yourname@gmail.com"
@@ -445,139 +440,68 @@ export const StudentAuth: React.FC = () => {
                         setEmail(e.target.value);
                         if (errorMessage) setErrorMessage('');
                       }}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent text-sm bg-slate-50/60 text-slate-900 disabled:opacity-70"
+                      className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent text-sm bg-slate-50/60 text-slate-900 disabled:opacity-70"
                     />
                   </div>
-                </div>
-
-                {!otpSent && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Registered Phone (First-time Gmail link)
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <Phone className="w-4 h-4" />
-                      </div>
-                      <input
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={10}
-                        placeholder="Optional 10-digit phone if linking Gmail"
-                        value={phone}
-                        onChange={e => {
-                          setPhone(sanitizeTenDigits(e.target.value));
-                          if (errorMessage) setErrorMessage('');
-                        }}
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent text-sm bg-slate-50/60 font-mono text-slate-900"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {otpSent && (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                        6-Digit Gmail OTP
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => resetOtpState()}
-                        className="text-[11px] font-bold text-[#0D9488] hover:underline cursor-pointer"
-                      >
-                        Change Email
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <KeyRound className="w-4 h-4" />
-                      </div>
-                      <input
-                        type="text"
-                        required
-                        inputMode="numeric"
-                        maxLength={6}
-                        placeholder="Enter 6-digit OTP"
-                        value={otp}
-                        onChange={e => {
-                          setOtp(sanitizeSixDigits(e.target.value));
-                          if (errorMessage) setErrorMessage('');
-                        }}
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent text-base font-mono font-bold tracking-[0.35em] bg-slate-50/60 text-slate-900"
-                      />
-                    </div>
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        disabled={resendTimer > 0 || isSubmitting}
-                        onClick={() => handleSendOtp()}
-                        className="text-xs font-semibold text-slate-500 hover:text-[#0D9488] disabled:opacity-50 cursor-pointer"
-                      >
-                        {resendTimer > 0 ? `Resend OTP in ${resendTimer}s` : 'Resend OTP'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="pt-1">
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}
-                    className="w-full h-[50px] min-h-[50px] rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm tracking-wider uppercase shadow-lg shadow-[#0D9488]/25 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-60"
+                    type="button"
+                    disabled={isSubmitting || (otpSent && resendTimer > 0)}
+                    onClick={() => handleSendOtp()}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>{otpSent ? 'VERIFYING OTP...' : 'SENDING OTP...'}</span>
-                      </>
-                    ) : otpSent ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-white" />
-                        <span>VERIFY &amp; LOGIN</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4 text-white" />
-                        <span>SEND OTP TO GMAIL</span>
-                      </>
-                    )}
+                    <Send className="w-3.5 h-3.5" />
+                    <span>{otpSent ? (resendTimer > 0 ? `${resendTimer}s` : 'Resend') : 'Send OTP'}</span>
                   </button>
                 </div>
-              </form>
-            ) : (
-              <form onSubmit={handleStudentPasswordLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Phone Number
-                  </label>
+              </div>
+
+              {otpSent ? (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                      6-Digit Gmail OTP
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => resetOtpState()}
+                      className="text-[11px] font-bold text-[#0D9488] hover:underline cursor-pointer"
+                    >
+                      Use Password Instead
+                    </button>
+                  </div>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                      <Phone className="w-4 h-4" />
+                      <KeyRound className="w-4 h-4" />
                     </div>
                     <input
-                      type="tel"
+                      type="text"
                       required
                       inputMode="numeric"
-                      maxLength={10}
-                      pattern="[0-9]{10}"
-                      autoComplete="tel"
-                      placeholder="Enter your registered 10-digit phone number"
-                      value={phone}
+                      maxLength={6}
+                      placeholder="Enter 6-digit OTP"
+                      value={otp}
                       onChange={e => {
-                        setPhone(sanitizeTenDigits(e.target.value));
+                        setOtp(sanitizeSixDigits(e.target.value));
                         if (errorMessage) setErrorMessage('');
                       }}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent text-sm bg-slate-50/60 font-mono text-slate-900"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent text-base font-mono font-bold tracking-[0.35em] bg-slate-50/60 text-slate-900"
                     />
                   </div>
                 </div>
-
+              ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotModal(true)}
+                      className="text-[11px] text-slate-500 hover:text-[#0D9488] font-medium transition-colors focus:outline-none cursor-pointer"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                       <Lock className="w-4 h-4" />
@@ -586,7 +510,7 @@ export const StudentAuth: React.FC = () => {
                       type={showPassword ? 'text' : 'password'}
                       required
                       autoComplete="current-password"
-                      placeholder="Enter password"
+                      placeholder="Enter password (or click Send OTP above)"
                       value={password}
                       onChange={e => {
                         setPassword(e.target.value);
@@ -604,39 +528,34 @@ export const StudentAuth: React.FC = () => {
                     </button>
                   </div>
                 </div>
+              )}
 
-                <div className="flex justify-end pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotModal(true)}
-                    className="text-xs text-slate-500 hover:text-[#0D9488] font-medium transition-colors focus:outline-none cursor-pointer"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-
-                <div className="pt-1">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}
-                    className="w-full h-[50px] min-h-[50px] rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm tracking-wider uppercase shadow-lg shadow-[#0D9488]/25 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-60"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>AUTHENTICATING...</span>
-                      </>
-                    ) : (
-                      <>
-                        <LogIn className="w-4 h-4 text-white" />
-                        <span>LOGIN</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}
+                  className="w-full h-[50px] min-h-[50px] rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm tracking-wider uppercase shadow-lg shadow-[#0D9488]/25 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-60"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>{otpSent ? 'VERIFYING OTP...' : 'AUTHENTICATING...'}</span>
+                    </>
+                  ) : otpSent ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-white" />
+                      <span>VERIFY OTP &amp; LOGIN</span>
+                    </>
+                  ) : (
+                    <>
+                      <LogIn className="w-4 h-4 text-white" />
+                      <span>LOGIN</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         )}
 
