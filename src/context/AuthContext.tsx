@@ -52,7 +52,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
   });
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [activePortal, setActivePortal] = useState<'student' | 'admin'>(() => {
     if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
       return 'admin';
@@ -64,9 +64,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshSession = useCallback(async () => {
     try {
-      // Check admin session if path has admin or admin is cached
       const path = window.location.pathname;
-      const isExplicitAdmin = path.startsWith('/admin') || !!localStorage.getItem('mess_admin_user');
+      const hasToken = !!localStorage.getItem('mess_session_token');
+      const hasAdminCache = !!localStorage.getItem('mess_admin_user');
+      const hasStudentCache = !!localStorage.getItem('mess_student_user');
+
+      // Fast exit: no cached credentials or token on initial visit -> render login immediately
+      if (!hasToken && !hasAdminCache && !hasStudentCache) {
+        if (path.startsWith('/admin')) {
+          setActivePortal('admin');
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      // Check admin session if path has admin or admin is cached
+      const isExplicitAdmin = path.startsWith('/admin') || hasAdminCache;
       if (isExplicitAdmin) {
         try {
           const res = await api.getAdminSession();
@@ -78,44 +91,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             return;
           }
         } catch {
-          // not logged in as admin
+          localStorage.removeItem('mess_admin_user');
+          setAdmin(null);
         }
       }
 
-      // Check student session
-      try {
-        const studentRes = await api.getStudentSession();
-        if (studentRes.authenticated && studentRes.student) {
-          setStudent(studentRes.student);
-          localStorage.setItem('mess_student_user', JSON.stringify(studentRes.student));
-          if (!path.startsWith('/admin')) {
-            setActivePortal('student');
+      // Check student session if student cache or token exists
+      if (hasStudentCache || hasToken) {
+        try {
+          const studentRes = await api.getStudentSession();
+          if (studentRes.authenticated && studentRes.student) {
+            setStudent(studentRes.student);
+            localStorage.setItem('mess_student_user', JSON.stringify(studentRes.student));
+            if (!path.startsWith('/admin')) {
+              setActivePortal('student');
+            }
+            setIsLoading(false);
+            return;
+          } else if (studentRes && studentRes.authenticated === false) {
+            localStorage.removeItem('mess_student_user');
+            setStudent(null);
           }
-          setIsLoading(false);
-          return;
-        } else if (studentRes && studentRes.authenticated === false) {
-          localStorage.removeItem('mess_student_user');
-          setStudent(null);
+        } catch (err: any) {
+          if (err?.message?.includes('401') || err?.message?.includes('deactivated')) {
+            localStorage.removeItem('mess_student_user');
+            setStudent(null);
+          }
         }
-      } catch (err: any) {
-        if (err?.message?.includes('401') || err?.message?.includes('deactivated')) {
-          localStorage.removeItem('mess_student_user');
-          setStudent(null);
-        }
-      }
-
-      // If student not found, try admin
-      try {
-        const adminRes = await api.getAdminSession();
-        if (adminRes.authenticated && adminRes.admin) {
-          setAdmin(adminRes.admin);
-          localStorage.setItem('mess_admin_user', JSON.stringify(adminRes.admin));
-          setActivePortal('admin');
-          setIsLoading(false);
-          return;
-        }
-      } catch {
-        // not admin
       }
 
       if (path.startsWith('/admin')) {

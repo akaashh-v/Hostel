@@ -632,12 +632,42 @@ class Database {
   public async syncFromSupabase(): Promise<void> {
     if (!this.prisma) return;
     const now = Date.now();
-    if (now - this.lastCloudSyncTime < 1500) return;
+    const ttl = process.env.VERCEL ? 5000 : 30000;
+    if (now - this.lastCloudSyncTime < ttl) return;
+
+    // On single-instance local/standalone servers, if we already synced once, refresh in background so requests stay instant
+    const alreadySyncedOnce = this.lastCloudSyncTime > 0;
+    if (!process.env.VERCEL && alreadySyncedOnce) {
+      this.lastCloudSyncTime = now;
+      this.prisma
+        .$queryRawUnsafe("SELECT data FROM hostel_mess_state WHERE id = 'active_state' LIMIT 1;")
+        .then((rows: any) => {
+          if (rows && rows.length > 0 && rows[0].data) {
+            const parsed = rows[0].data;
+            if (parsed && Array.isArray(parsed.students)) {
+              if (!parsed.sessions) parsed.sessions = {};
+              if (!parsed.notifications) parsed.notifications = [];
+              if (!Array.isArray(parsed.food_items)) parsed.food_items = [...DEMO_FOOD_ITEMS];
+              this.data = parsed;
+              this.lastCloudSyncTime = Date.now();
+            }
+          }
+        })
+        .catch(() => {});
+      return;
+    }
 
     try {
-      const rows: any = await this.prisma.$queryRawUnsafe(
-        "SELECT data FROM hostel_mess_state WHERE id = 'active_state' LIMIT 1;"
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Supabase sync timeout')), 2000)
       );
+      const rows: any = await Promise.race([
+        this.prisma.$queryRawUnsafe(
+          "SELECT data FROM hostel_mess_state WHERE id = 'active_state' LIMIT 1;"
+        ),
+        timeoutPromise
+      ]);
+      this.lastCloudSyncTime = Date.now();
       if (rows && rows.length > 0 && rows[0].data) {
         const parsed = rows[0].data;
         if (parsed && Array.isArray(parsed.students)) {
@@ -645,10 +675,10 @@ class Database {
           if (!parsed.notifications) parsed.notifications = [];
           if (!Array.isArray(parsed.food_items)) parsed.food_items = [...DEMO_FOOD_ITEMS];
           this.data = parsed;
-          this.lastCloudSyncTime = Date.now();
         }
       }
     } catch (err) {
+      this.lastCloudSyncTime = Date.now();
       console.error('Error syncing state from Supabase:', err);
     }
   }

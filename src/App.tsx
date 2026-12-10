@@ -5,11 +5,9 @@ import { AdminTab, AdminSidebar } from './components/AdminSidebar';
 import { Navbar } from './components/Navbar';
 import { Utensils, Loader2 } from 'lucide-react';
 import { FoodCollection } from './types';
+import { StudentAuth } from './pages/student/StudentAuth';
 
 // Lazy-loaded Student Pages for optimized initial bundle
-const StudentAuth = React.lazy(() =>
-  import('./pages/student/StudentAuth').then(m => ({ default: m.StudentAuth }))
-);
 const StudentDashboard = React.lazy(() =>
   import('./pages/student/StudentDashboard').then(m => ({ default: m.StudentDashboard }))
 );
