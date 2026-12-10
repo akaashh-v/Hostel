@@ -13,6 +13,13 @@ interface AuthContextType {
   setAuthMode: (mode: 'login' | 'register') => void;
   studentLogin: (phone: string, pass: string) => Promise<boolean>;
   guestLogin: (phone: string, fullName?: string) => Promise<boolean>;
+  verifyOtpLogin: (data: {
+    email: string;
+    otp: string;
+    login_type: 'student' | 'guest';
+    full_name?: string;
+    phone_number?: string;
+  }) => Promise<boolean>;
   studentRegister: (name: string, phone: string, pass: string, room?: string) => Promise<boolean>;
   adminLogin: (user: string, pass: string) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -148,9 +155,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Save guest profile in localStorage for fast 1-tap login next time
         try {
           const raw = localStorage.getItem('mess_saved_guests');
-          const saved: { full_name: string; phone_number: string }[] = raw ? JSON.parse(raw) : [];
+          const saved: { full_name: string; phone_number: string; email?: string }[] = raw ? JSON.parse(raw) : [];
           const filtered = saved.filter(g => g.phone_number !== res.student.phone_number);
-          const updated = [{ full_name: res.student.full_name, phone_number: res.student.phone_number }, ...filtered].slice(0, 5);
+          const updated = [{ full_name: res.student.full_name, phone_number: res.student.phone_number, email: res.student.email }, ...filtered].slice(0, 5);
           localStorage.setItem('mess_saved_guests', JSON.stringify(updated));
         } catch {
           // ignore localStorage errors
@@ -162,6 +169,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return true;
     } catch (err: any) {
       error(err.message || 'Guest login failed.');
+      return false;
+    }
+  };
+
+  const verifyOtpLogin = async (data: {
+    email: string;
+    otp: string;
+    login_type: 'student' | 'guest';
+    full_name?: string;
+    phone_number?: string;
+  }): Promise<boolean> => {
+    try {
+      const res = await api.verifyGmailOtp(data);
+      if (res.token) {
+        localStorage.setItem('mess_session_token', res.token);
+      }
+      if (res.student) {
+        localStorage.setItem('mess_student_user', JSON.stringify(res.student));
+        if (data.login_type === 'guest') {
+          try {
+            const raw = localStorage.getItem('mess_saved_guests');
+            const saved: { full_name: string; phone_number: string; email?: string }[] = raw ? JSON.parse(raw) : [];
+            const filtered = saved.filter(g => g.phone_number !== res.student.phone_number);
+            const updated = [{ full_name: res.student.full_name, phone_number: res.student.phone_number, email: res.student.email || data.email }, ...filtered].slice(0, 5);
+            localStorage.setItem('mess_saved_guests', JSON.stringify(updated));
+          } catch {
+            // ignore
+          }
+        }
+      }
+      setStudent(res.student);
+      setActivePortal('student');
+      success(res.message || `Welcome, ${res.student.full_name}!`);
+      return true;
+    } catch (err: any) {
+      error(err.message || 'OTP verification failed.');
       return false;
     }
   };
@@ -232,6 +275,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setAuthMode,
         studentLogin,
         guestLogin,
+        verifyOtpLogin,
         studentRegister,
         adminLogin,
         logout,

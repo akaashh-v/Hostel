@@ -6,6 +6,7 @@ import fs from 'fs';
 import os from 'os';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { PrismaClient } from '@prisma/client';
 import {
@@ -926,11 +927,18 @@ class Database {
     });
   }
 
-  public createStudent(fullName: string, phoneNumber: string, passwordHash: string, roomNumber?: string, isGuest?: boolean): Student {
+  public findStudentByEmail(email: string): Student | undefined {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return undefined;
+    return this.data.students.find(s => (s.email || '').trim().toLowerCase() === cleanEmail);
+  }
+
+  public createStudent(fullName: string, phoneNumber: string, passwordHash: string, roomNumber?: string, isGuest?: boolean, email?: string): Student {
     const newStudent: Student = {
       id: (isGuest ? 'gst-' : 'stu-') + crypto.randomUUID(),
       full_name: fullName.trim(),
       phone_number: phoneNumber.trim().replace(/\s+/g, ''),
+      email: email ? email.trim().toLowerCase() : undefined,
       password_hash: passwordHash,
       room_number: roomNumber ? roomNumber.trim() : '',
       is_guest: !!isGuest,
@@ -1742,7 +1750,241 @@ apiRouter.get('/auth/guest/lookup', (req: Request, res: Response) => {
   res.json({
     found: true,
     full_name: existing.full_name,
-    phone_number: existing.phone_number
+    phone_number: existing.phone_number,
+    email: existing.email || ''
+  });
+});
+
+// -----------------------------------------------------------------------------
+// GMAIL OTP AUTHENTICATION (STUDENT & GUEST)
+// -----------------------------------------------------------------------------
+interface OtpEntry {
+  code: string;
+  expiresAt: number;
+  loginType: 'student' | 'guest';
+  fullName?: string;
+  phoneNumber?: string;
+}
+
+const otpStore = new Map<string, OtpEntry>();
+
+async function sendOtpEmail(toEmail: string, code: string, recipientName?: string): Promise<{ sent: boolean; devMode: boolean }> {
+  const gmailUser = (process.env.GMAIL_USER || '').trim();
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
+
+  if (!gmailUser || !gmailPass) {
+    console.log(`\n[GMAIL OTP - DEV FALLBACK] To: ${toEmail} | OTP: ${code} (Configure GMAIL_USER & GMAIL_APP_PASSWORD in .env to send real Gmail)\n`);
+    return { sent: false, devMode: true };
+  }
+
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: gmailUser,
+      pass: gmailPass
+    }
+  });
+
+  await transporter.sendMail({
+    from: `"TASTEBOX MEALS CO." <${gmailUser}>`,
+    to: toEmail,
+    subject: `${code} is your TASTEBOX login OTP`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px;">
+        <h2 style="color: #0D9488; margin: 0 0 8px;">TASTEBOX MEALS CO.</h2>
+        <p style="color: #475569; font-size: 14px; margin: 0 0 20px;">
+          Hello ${recipientName || 'Customer'}, use the verification code below to sign in:
+        </p>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 20px;">
+          <span style="font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #0f172a; font-family: monospace;">${code}</span>
+        </div>
+        <p style="color: #64748b; font-size: 12px; margin: 0;">
+          This OTP expires in 5 minutes. Do not share this code with anyone.
+        </p>
+      </div>
+    `
+  });
+
+  return { sent: true, devMode: false };
+}
+
+// Send OTP to Gmail (POST /api/auth/otp/send)
+apiRouter.post('/auth/otp/send', async (req: Request, res: Response) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const loginType: 'student' | 'guest' = req.body?.login_type === 'guest' ? 'guest' : 'student';
+  const fullName = String(req.body?.full_name || '').trim();
+  const phoneNumber = String(req.body?.phone_number || '').replace(/\D/g, '').slice(0, 10);
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ error: 'Please enter a valid Gmail / email address.' });
+    return;
+  }
+
+  if (loginType === 'student') {
+    let student = db.findStudentByEmail(email);
+    if (!student && /^\d{10}$/.test(phoneNumber)) {
+      student = db.findStudentByPhone(phoneNumber);
+    }
+    if (!student) {
+      res.status(404).json({ error: 'No registered student found with this email. Enter your registered 10-digit phone or contact the Mess Warden.' });
+      return;
+    }
+    if (student.status === 'DEACTIVATED') {
+      res.status(403).json({ error: 'Your account has been deactivated. Please contact the Mess Warden.' });
+      return;
+    }
+  } else {
+    const existing = db.findStudentByEmail(email) || (/^\d{10}$/.test(phoneNumber) ? db.findStudentByPhone(phoneNumber) : undefined);
+    if (existing && existing.status === 'DEACTIVATED') {
+      res.status(403).json({ error: 'This account has been deactivated. Please contact the Mess Office.' });
+      return;
+    }
+    if (!existing) {
+      if (!fullName || fullName.length < 2) {
+        res.status(400).json({ error: 'Please enter your full name (minimum 2 characters).' });
+        return;
+      }
+      if (!/^\d{10}$/.test(phoneNumber)) {
+        res.status(400).json({ error: 'Please enter a valid 10-digit phone number.' });
+        return;
+      }
+    }
+  }
+
+  const code = String(crypto.randomInt(100000, 999999));
+  otpStore.set(email, {
+    code,
+    expiresAt: Date.now() + 5 * 60 * 1000,
+    loginType,
+    fullName: fullName || undefined,
+    phoneNumber: phoneNumber || undefined
+  });
+
+  try {
+    const result = await sendOtpEmail(email, code, fullName);
+    if (result.devMode) {
+      res.json({
+        message: `Gmail SMTP not configured in .env yet. Test OTP: ${code}`,
+        dev_otp: code,
+        expires_in_seconds: 300
+      });
+    } else {
+      res.json({
+        message: `6-digit OTP sent to ${email}. Please check your Gmail inbox.`,
+        expires_in_seconds: 300
+      });
+    }
+  } catch (err: any) {
+    console.error('Failed to send Gmail OTP:', err);
+    res.status(500).json({ error: 'Failed to send OTP email. Check GMAIL_USER and GMAIL_APP_PASSWORD in .env.' });
+  }
+});
+
+// Verify Gmail OTP & Login (POST /api/auth/otp/verify)
+apiRouter.post('/auth/otp/verify', (req: Request, res: Response) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const otp = String(req.body?.otp || '').replace(/\D/g, '').trim();
+  const loginType: 'student' | 'guest' = req.body?.login_type === 'guest' ? 'guest' : 'student';
+  const fullName = String(req.body?.full_name || '').trim();
+  const phoneNumber = String(req.body?.phone_number || '').replace(/\D/g, '').slice(0, 10);
+
+  if (!email || !/^\d{6}$/.test(otp)) {
+    res.status(400).json({ error: 'Please enter your email and the 6-digit OTP.' });
+    return;
+  }
+
+  const entry = otpStore.get(email);
+  if (!entry) {
+    res.status(400).json({ error: 'No OTP requested for this email. Please click Send OTP first.' });
+    return;
+  }
+
+  if (Date.now() > entry.expiresAt) {
+    otpStore.delete(email);
+    res.status(400).json({ error: 'OTP has expired. Please request a new OTP.' });
+    return;
+  }
+
+  if (entry.code !== otp) {
+    res.status(401).json({ error: 'Incorrect OTP. Please check your Gmail and try again.' });
+    return;
+  }
+
+  otpStore.delete(email);
+
+  let user: Student | undefined;
+  let isReturning = false;
+
+  if (loginType === 'student') {
+    user = db.findStudentByEmail(email) || (entry.phoneNumber ? db.findStudentByPhone(entry.phoneNumber) : undefined);
+    if (!user) {
+      res.status(404).json({ error: 'Student account not found.' });
+      return;
+    }
+    if (!user.email) {
+      user = db.updateStudent(user.id, { email }) || user;
+    }
+    isReturning = true;
+  } else {
+    const cleanPhone = phoneNumber || entry.phoneNumber || '';
+    const cleanName = fullName || entry.fullName || '';
+    user = db.findStudentByEmail(email) || (/^\d{10}$/.test(cleanPhone) ? db.findStudentByPhone(cleanPhone) : undefined);
+
+    if (user) {
+      isReturning = true;
+      const updates: Partial<Student> = {};
+      if (!user.email) updates.email = email;
+      if (cleanName && cleanName.length >= 2 && user.is_guest && user.full_name !== cleanName) {
+        updates.full_name = cleanName;
+      }
+      if (Object.keys(updates).length > 0) {
+        user = db.updateStudent(user.id, updates) || user;
+      }
+    } else {
+      if (!cleanName || cleanName.length < 2 || !/^\d{10}$/.test(cleanPhone)) {
+        res.status(400).json({ error: 'Full name and 10-digit phone number are required.' });
+        return;
+      }
+      const randomPassHash = hashPassword(crypto.randomUUID());
+      user = db.createStudent(cleanName, cleanPhone, randomPassHash, '', true, email);
+
+      const notif = db.addNotification({
+        student_id: user.id,
+        student_name: user.full_name,
+        meal_category: 'REGISTRATION' as any,
+        food_name: 'Guest Check-in',
+        date: getTodayDateString(),
+        timestamp: new Date().toISOString(),
+        message: `${user.full_name} verified via Gmail (${email}) as Guest (${user.phone_number}).`
+      });
+      realtimeManager.broadcast({
+        type: 'NOTIFICATION_CREATED',
+        timestamp: new Date().toISOString(),
+        data: notif
+      });
+      const { password_hash: _ph, ...safeCreated } = user;
+      realtimeManager.broadcast({
+        type: 'STUDENT_CREATED' as any,
+        timestamp: new Date().toISOString(),
+        data: safeCreated
+      });
+    }
+  }
+
+  if (user.status === 'DEACTIVATED') {
+    res.status(403).json({ error: 'Your account has been deactivated.' });
+    return;
+  }
+
+  const token = db.createSession(user.id, 'student');
+  setSessionCookie(res, token);
+  const { password_hash, ...safeUser } = user;
+
+  res.json({
+    message: isReturning ? `Welcome back, ${user.full_name}!` : `Welcome, ${user.full_name}! Gmail verified.`,
+    token,
+    student: safeUser,
+    is_returning: isReturning
   });
 });
 

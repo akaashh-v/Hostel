@@ -58,9 +58,32 @@ export const api = {
     }),
 
   lookupGuest: (phone: string) =>
-    fetchJSON<{ found: boolean; full_name?: string; phone_number?: string }>(
+    fetchJSON<{ found: boolean; full_name?: string; phone_number?: string; email?: string }>(
       `/auth/guest/lookup?phone=${encodeURIComponent(phone)}`
     ),
+
+  sendGmailOtp: (data: {
+    email: string;
+    login_type: 'student' | 'guest';
+    full_name?: string;
+    phone_number?: string;
+  }) =>
+    fetchJSON<{ message: string; dev_otp?: string; expires_in_seconds: number }>('/auth/otp/send', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    }),
+
+  verifyGmailOtp: (data: {
+    email: string;
+    otp: string;
+    login_type: 'student' | 'guest';
+    full_name?: string;
+    phone_number?: string;
+  }) =>
+    fetchJSON<{ message: string; token: string; student: Student; is_returning: boolean }>('/auth/otp/verify', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    }),
 
   getStudentSession: () =>
     fetchJSON<{ authenticated: boolean; student: Student }>('/auth/student/me'),
