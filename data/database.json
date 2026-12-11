@@ -375,11 +375,6 @@
       "role": "admin",
       "userId": "admin-1",
       "expiresAt": "2026-12-31T20:02:48.459Z"
-    },
-    "eyJ1c2VySWQiOiJzdHUtYjM2NDI2MTktN2U1Zi00ZDllLTkwM2QtYTI1ZjQzM2QzNjZiIiwicm9sZSI6InN0dWRlbnQiLCJ0cyI6MTc5NjkzNTc0NDczOCwicGhvbmVfbnVtYmVyIjoiODU5MDg3MDMyNSIsImZ1bGxfbmFtZSI6IkFLQVNIIFYifQ.E44kXeQC6FtiDgv-dWDyjp5dnogWUVpLm7cLfjAb8ik": {
-      "userId": "stu-b3642619-7e5f-4d9e-903d-a25f433d366b",
-      "role": "student",
-      "expiresAt": "2027-01-09T20:49:04.738Z"
     }
   },
   "students": [
