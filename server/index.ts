@@ -1878,8 +1878,33 @@ function getOtpEntryForEmail(req: Request, email: string): OtpEntry | undefined 
 }
 
 async function sendOtpEmail(toEmail: string, code: string, recipientName?: string): Promise<{ sent: boolean; devMode: boolean }> {
-  const gmailUser = (process.env.GMAIL_USER || '').trim();
-  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '').trim();
+  let gmailUser = (process.env.GMAIL_USER || '').trim();
+  let gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '').trim();
+
+  // If .env was updated while dev server was running, re-read GMAIL_* from .env
+  if (!gmailUser || !gmailPass) {
+    try {
+      const envPath = path.resolve(process.cwd(), '.env');
+      if (fs.existsSync(envPath)) {
+        const lines = fs.readFileSync(envPath, 'utf-8').split('\n');
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith('#')) continue;
+          const eqIdx = trimmed.indexOf('=');
+          if (eqIdx === -1) continue;
+          const k = trimmed.slice(0, eqIdx).trim();
+          let v = trimmed.slice(eqIdx + 1).trim();
+          if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+            v = v.slice(1, -1);
+          }
+          if (k === 'GMAIL_USER' && v) gmailUser = v.trim();
+          if (k === 'GMAIL_APP_PASSWORD' && v) gmailPass = v.replace(/\s+/g, '').trim();
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   if (!gmailUser || !gmailPass) {
     console.log(`\n[GMAIL OTP - DEV FALLBACK] To: ${toEmail} | OTP: ${code} (Configure GMAIL_USER & GMAIL_APP_PASSWORD in .env to send real Gmail)\n`);
