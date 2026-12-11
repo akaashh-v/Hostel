@@ -1744,13 +1744,14 @@ apiRouter.post('/auth/student/register', (req: Request, res: Response) => {
       res.status(400).json({ error: 'Please enter the 6-digit OTP sent to your Gmail.' });
       return;
     }
-    const entry = otpStore.get(cleanEmail);
+    const entry = getOtpEntryForEmail(req, cleanEmail);
     if (!entry) {
       res.status(400).json({ error: 'No OTP requested for this email. Please click Send OTP first.' });
       return;
     }
     if (Date.now() > entry.expiresAt) {
       otpStore.delete(cleanEmail);
+      res.clearCookie('mess_otp_token', { path: '/' });
       res.status(400).json({ error: 'OTP has expired. Please request a new OTP.' });
       return;
     }
@@ -1759,6 +1760,7 @@ apiRouter.post('/auth/student/register', (req: Request, res: Response) => {
       return;
     }
     otpStore.delete(cleanEmail);
+    res.clearCookie('mess_otp_token', { path: '/' });
   }
 
   const passwordHash = hashPassword(password || 'Student@123');
@@ -1830,6 +1832,50 @@ interface OtpEntry {
 }
 
 const otpStore = new Map<string, OtpEntry>();
+
+function createSignedOtpToken(email: string, entry: OtpEntry): string {
+  const payload = Buffer.from(JSON.stringify({ email, ...entry })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySignedOtpToken(token?: string): (OtpEntry & { email: string }) | null {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [payload, sig] = parts;
+    const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+    const sigBuf = Buffer.from(sig);
+    const expectedBuf = Buffer.from(expectedSig);
+    if (sigBuf.length === expectedBuf.length && crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+      return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    }
+  } catch {}
+  return null;
+}
+
+function setOtpCookie(res: Response, token: string) {
+  const isProd = process.env.NODE_ENV === 'production' || !!process.env.VERCEL;
+  res.cookie('mess_otp_token', token, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    maxAge: 5 * 60 * 1000,
+    path: '/'
+  });
+}
+
+function getOtpEntryForEmail(req: Request, email: string): OtpEntry | undefined {
+  const mem = otpStore.get(email);
+  if (mem) return mem;
+  const cookieToken = req.cookies?.mess_otp_token;
+  const signed = verifySignedOtpToken(cookieToken);
+  if (signed && signed.email === email) {
+    return signed;
+  }
+  return undefined;
+}
 
 async function sendOtpEmail(toEmail: string, code: string, recipientName?: string): Promise<{ sent: boolean; devMode: boolean }> {
   const gmailUser = (process.env.GMAIL_USER || '').trim();
@@ -1937,13 +1983,15 @@ apiRouter.post('/auth/otp/send', async (req: Request, res: Response) => {
   }
 
   const code = String(crypto.randomInt(100000, 999999));
-  otpStore.set(email, {
+  const otpEntry: OtpEntry = {
     code,
     expiresAt: Date.now() + 5 * 60 * 1000,
     loginType,
     fullName: fullName || undefined,
     phoneNumber: phoneNumber || undefined
-  });
+  };
+  otpStore.set(email, otpEntry);
+  setOtpCookie(res, createSignedOtpToken(email, otpEntry));
 
   try {
     const result = await sendOtpEmail(email, code, fullName);
@@ -1978,7 +2026,7 @@ apiRouter.post('/auth/otp/verify', (req: Request, res: Response) => {
     return;
   }
 
-  const entry = otpStore.get(email);
+  const entry = getOtpEntryForEmail(req, email);
   if (!entry) {
     res.status(400).json({ error: 'No OTP requested for this email. Please click Send OTP first.' });
     return;
@@ -1986,6 +2034,7 @@ apiRouter.post('/auth/otp/verify', (req: Request, res: Response) => {
 
   if (Date.now() > entry.expiresAt) {
     otpStore.delete(email);
+    res.clearCookie('mess_otp_token', { path: '/' });
     res.status(400).json({ error: 'OTP has expired. Please request a new OTP.' });
     return;
   }
@@ -1996,6 +2045,7 @@ apiRouter.post('/auth/otp/verify', (req: Request, res: Response) => {
   }
 
   otpStore.delete(email);
+  res.clearCookie('mess_otp_token', { path: '/' });
 
   let user: Student | undefined;
   let isReturning = false;
